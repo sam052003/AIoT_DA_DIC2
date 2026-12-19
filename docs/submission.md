@@ -1,6 +1,6 @@
 # AIoT-DA DIC2 最終繳交摘要（Submission Preparation）
 
-> **繳交狀態**：準備完成，尚未繳交（待 PR #5 合併至 `main` 並完成 GitHub Pages 線上公開網址驗證後，由學生正式繳交）。
+> **繳交狀態**：**尚未繳交（待學生本人至課程平台正式提交）**。所有開發、部署與線上公開網站實機驗證已於 `2026-12-20` 完成就緒，僅剩學生最終繳交確認。
 
 ---
 
@@ -8,8 +8,10 @@
 
 - **作業名稱**：AIoT Data Analytics — DIC2（Interactive Machine Learning Lab）
 - **GitHub 儲存庫**：https://github.com/sam052003/AIoT_DA_DIC2
-- **預期公開展示網址（GitHub Pages）**：https://sam052003.github.io/AIoT_DA_DIC2/
-  - **線上驗證狀態**：**尚未上線驗證（Pending Deployment）**。已建立 `.github/workflows/pages.yml` 並於本機模擬 `/AIoT_DA_DIC2/` 子路徑驗證通過；需於 GitHub 啟用 Pages 並合併 PR #5 後進行實際公開網址驗證。
+- **公開展示網址（GitHub Pages Live Demo）**：https://sam052003.github.io/AIoT_DA_DIC2/
+  - **線上部署與驗證狀態**：**已部署並完成實機驗證通過（`2026-12-20`）**
+  - **GitHub Pages Deployment Run #2**：https://github.com/sam052003/AIoT_DA_DIC2/actions/runs/50515791968
+  - **線上瀏覽器實測結果**：直接於 `https://sam052003.github.io/AIoT_DA_DIC2/` 執行 Headless Chrome 驗證，全部資源回傳 HTTP 200（含 `index.html`、`style.css`、`app.js`、`data/registry.json`、`data/startups.json`、`data/energy_efficiency.json` 與 `Chart.js` CDN），**0 Console 錯誤、0 失敗網路請求**；Problem 1 / Problem 2 雙向切換、6 種方法與全部比較、滑桿與手動勾選（Problem 1 啟用／Problem 2 停用）、Exhaustive `k = 1..4` 上限、Baseline 降秩警告、物理約束提醒、即時預測與 95% 預測區間、重設功能，以及桌面（`1400×1000`）與手機（`390×844`）零水平溢出皆驗證通過。
 - **建議最終繳交主題**：**Problem 2 — Building Energy Efficiency（建築物能源效率與供暖負載預測）**
 
 ---
@@ -53,10 +55,10 @@
 
 ---
 
-## 5. 最終繳交前待辦事項（Remaining Actions）
+## 5. 最終繳交檢核清單（Remaining Actions）
 
-1. [ ] **GitHub 儲存庫設定**：前往 `Settings → Pages → Build and deployment → Source`，選擇 **`GitHub Actions`**。
-2. [ ] **審查與合併 PR #5**：待 ChatGPT 完成 W4 PR 審查後，將 `feat/w4-deployment-submission` 合併至 `main`。
-3. [ ] **確認部署成功**：於 GitHub Actions 確認 `Deploy Static Website to GitHub Pages` 執行成功。
-4. [ ] **驗證線上公開網址**：實際開啟 `https://sam052003.github.io/AIoT_DA_DIC2/` 檢查雙題目切換、圖表、即時預測、行動版排版與 Console 零錯誤，再更新 `README.md` 與本文件之驗證狀態。
-5. [ ] **正式繳交作業**：於課程平台提交 GitHub 儲存庫網址、公開 Demo 網址與選定主題說明（Problem 2 — Building Energy Efficiency）。
+1. [x] **GitHub 儲存庫設定**：已於 `Settings → Pages` 啟用 `GitHub Actions` 部署來源。
+2. [x] **審查與合併 PR #5**：已 Squash Merge 至 `main`（`d23f1b339cb6fe4b4e340635d7537e12c226ab83`）。
+3. [x] **確認部署成功**：GitHub Actions [Deployment Run #2](https://github.com/sam052003/AIoT_DA_DIC2/actions/runs/50515791968) 執行成功。
+4. [x] **驗證線上公開網址**：已於 `2026-12-20` 直接實測 `https://sam052003.github.io/AIoT_DA_DIC2/`，雙題目、圖表、即時預測、約束／降秩警告、桌面與手機版面皆通過，0 錯誤。
+5. [ ] **正式繳交作業（待學生執行）**：由學生本人於課程平台提交 GitHub 儲存庫網址、公開 Demo 網址與選定主題說明（Problem 2 — Building Energy Efficiency）。

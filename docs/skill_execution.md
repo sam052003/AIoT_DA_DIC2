@@ -116,3 +116,15 @@
   - `website/index.html`、`website/app.js`：新增通用設定檔驅動之輸入約束提醒（`linear_equality` 與 `zero_category_coupling`），不寫死特定資料集欄位。
 - **已知限制**：建築模擬資料由 12 種原型幾何組成，高度耦合且線性模型未包含交互作用項（如高次或非線性熱傳效應），因此線性迴歸殘差仍保留部分結構性誤差；互動滑桿任意調整單一幾何欄位時可能偏離實際可行建築。
 
+---
+
+## 4. W4：GitHub Pages 正式環境線上驗證紀錄（`2026-12-20`）
+
+- **正式公開網址**：https://sam052003.github.io/AIoT_DA_DIC2/
+- **GitHub Pages Deployment Run #2**：https://github.com/sam052003/AIoT_DA_DIC2/actions/runs/50515791968（合併 Commit `d23f1b339cb6fe4b4e340635d7537e12c226ab83`）
+- **實機瀏覽器驗證結果（Headless Chrome，直接連線正式公開網址）**：
+  - 全部核心資源（主頁、`style.css`、`app.js`、`data/registry.json`、`data/startups.json`、`data/energy_efficiency.json`、`Chart.js` CDN）皆回傳 **HTTP 200**，**0 失敗網路請求、0 Console 錯誤**。
+  - 驗證 Problem 1（50 Startups）與 Problem 2（Building Energy Efficiency）雙向題目切換、6 種方法與「全部演算法比較」、`k` 滑桿、Problem 1 手動勾選與 Problem 2 停用手動勾選、Exhaustive `k = 1..4` 上限、4 張 Chart.js 圖表、動態方程式與係數診斷表、Baseline 降秩警告與 `不可計算` 標示、幾何與開窗物理約束提醒、即時預測與 95% 預測區間及重設按鈕均運作正常。
+  - 桌面（`1400×1000`）與手機（`390×844`）於雙題目下皆無水平溢出（`scrollWidth == innerWidth`）。
+
+
