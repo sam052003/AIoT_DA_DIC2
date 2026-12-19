@@ -2,7 +2,7 @@
 
 研究所 **AIoT Data Analytics（DIC2）** 課堂專題：以輕量級 **Static-First** 架構打造多元線性迴歸與特徵選擇互動式網站，並透過 **Antigravity Workspace Skill** 展示跨資料集分析流程的實際重用。
 
-> **目前進度**：`W1 — Problem 1（50 Startups）實作完成`（已完成設定檔驅動 Python 管線、真實評估結果、共用互動網站與自動化／瀏覽器驗證，待審查後進入 W2 萃取 Workspace Skill）。
+> **目前進度**：`W2 — 可重用 Workspace Skill 萃取完成`（已建立 `.agents/skills/interactive-ml/SKILL.md` 與設定檔範本，並以 Problem 1 完成重現驗證，待審查後進入 W3 實作 Problem 2）。
 
 ---
 
@@ -74,9 +74,13 @@ python -m http.server 8765 --bind 127.0.0.1 --directory website
 
 ```text
 AIoT_DA_DIC2/
+├── .agents/skills/interactive-ml/
+│   ├── SKILL.md                        # W2 萃取之可重用 Workspace Skill
+│   └── templates/problem_config.json   # 新題目 JSON 設定檔範本
 ├── MyPlan/design.md                    # 專案規劃與技術設計文件
 ├── configs/startups.json               # Problem 1 設定檔
 ├── data/50_Startups.csv                # Problem 1 原始資料集
+├── docs/skill_execution.md             # Skill 驗證（W2）與後續重用（W3）紀錄
 ├── src/
 │   ├── preprocessing.py                # 資料驗證、80/20 切分與訓練集專用編碼器
 │   ├── feature_selection.py            # 六種特徵選擇策略與防洩漏外層 5-fold CV
@@ -96,13 +100,21 @@ AIoT_DA_DIC2/
 └── README.md
 ```
 
+### 4.1 可重用 Antigravity Workspace Skill（W2）
+
+已將 Problem 1 的設定檔驅動分析與靜態網站資料匯出流程萃取為 Workspace Skill：
+
+- **Skill 主檔**：[.agents/skills/interactive-ml/SKILL.md](.agents/skills/interactive-ml/SKILL.md)
+- **設定檔範本**：[.agents/skills/interactive-ml/templates/problem_config.json](.agents/skills/interactive-ml/templates/problem_config.json)
+- **驗證與執行紀錄**：[docs/skill_execution.md](docs/skill_execution.md)（已透過 Problem 1 驗證逐位元重現，待 W3 直接套用於 Problem 2）
+
 ---
 
 ## 5. 開發里程碑（Roadmap）
 
 - [x] **W0 — Initialization & Planning**：檢視參考專案、初始化儲存庫、撰寫規劃與協作規範文件。
 - [x] **W1 — Problem 1 Implementation**：實作 50 Startups 分析管線、比較六種特徵選擇方法、建置共用互動網站並完成自動化與瀏覽器驗證。
-- [ ] **W2 — Skill Extraction**：將分析與網站資料匯出流程萃取為 `.agents/skills/interactive-ml/SKILL.md`。
+- [x] **W2 — Skill Extraction**：將分析與網站資料匯出流程萃取為 `.agents/skills/interactive-ml/SKILL.md` 與設定檔範本，並以 Problem 1 完成重現驗證。
 - [ ] **W3 — Problem 2 Implementation**：直接呼叫 Skill 完成 Building Energy Efficiency 分析、整合至共用網站並紀錄重用證據。
 - [ ] **W4 — Deployment & Submission**：部署 GitHub Pages、雙題目驗證與截圖、完成最終 README 與公開網址確認。
 
