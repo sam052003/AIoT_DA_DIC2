@@ -1,0 +1,60 @@
+{
+  "problem_id": "<PROBLEM_ID_SLUG>",
+  "problem_number": "<problem_XX>",
+  "title": "<問題繁體中文標題>",
+  "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+  "description": "<簡述問題背景、輸入特徵、預測目標與模型分析目的（繁體中文）>",
+  "data_path": "data/<DATASET_FILENAME.csv>",
+  "data_source_label": "<資料集名稱與來源標示>",
+  "data_source_url": "<https://example.com/dataset-source>",
+  "target": {
+    "column": "<TARGET_COLUMN_NAME>",
+    "label": "<目標中文名稱 (Target Column)>",
+    "unit": "<TARGET_UNIT_OR_EMPTY_STRING>"
+  },
+  "exclude_columns": [
+    "<OPTIONAL_EXCLUDED_COLUMN_OR_REMOVE_ITEM>"
+  ],
+  "numerical_features": [
+    {
+      "column": "<NUMERICAL_COL_1>",
+      "label": "<數值特徵 1 中文名稱 (Column Name)>",
+      "short_label": "<簡稱 1>",
+      "unit": "<UNIT>",
+      "step": 1,
+      "default_value": 0
+    }
+  ],
+  "categorical_features": [
+    {
+      "column": "<CATEGORICAL_COL_1>",
+      "label": "<類別特徵 1 中文名稱 (Column Name)>",
+      "short_label": "<類別簡稱>",
+      "reference_category": "<REFERENCE_CATEGORY_VALUE>",
+      "categories": [
+        { "value": "<REFERENCE_CATEGORY_VALUE>", "label": "<基準類別顯示名稱（基準類別）>" },
+        { "value": "<CATEGORY_VALUE_2>", "label": "<類別 2 顯示名稱>" }
+      ]
+    }
+  ],
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5
+  },
+  "feature_selection": {
+    "exhaustive_full_feature_limit": 10,
+    "exhaustive_max_k_when_capped": 4,
+    "manual_subset_feature_limit": 8
+  },
+  "output": {
+    "results_dir": "results/<problem_XX>",
+    "web_data_path": "website/data/<PROBLEM_ID_SLUG>.json",
+    "registry_path": "website/data/registry.json"
+  },
+  "limitations": [
+    "所有特徵選擇、標準化與超參數調整皆嚴格在訓練集（及各外層訓練折）內完成，推薦模型依 Nested / Outer 5-fold CV RMSE 決定，不以測試集挑選模型。",
+    "OLS 係數 p 值與 95% 預測區間以線性、常態與同質變異數假設為前提；若設計矩陣存在完全共線性（rank-deficient），無效統計量將輸出為 null 並標示為不可計算。",
+    "網頁端即時預測係直接使用 Python 離線訓練並匯出之 OLS 係數與共變異數矩陣，未於瀏覽器內重新訓練模型。"
+  ]
+}
