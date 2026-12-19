@@ -1,0 +1,32 @@
+﻿subset_key,n_features,features,fixed_cv_rmse,fixed_cv_r2,test_rmse,test_mae,test_r2,rank_deficient
+0,1,R&D Spend,9406.5787,0.938374,7714.3349,6077.3633,0.926511,False
+1,1,Administration,43252.1781,-0.329387,31056.942,23482.914,-0.191088,False
+2,1,Marketing Spend,26088.1669,0.314328,30008.8981,23639.8812,-0.112056,False
+3,1,State_Florida,44740.542,-0.525929,33018.8107,25793.6804,-0.346323,False
+4,1,State_New York,42759.4494,-0.268585,35552.1591,24085.8013,-0.56084,False
+0-1,2,"R&D Spend, Administration",9163.3454,0.93902,9152.2748,7181.3271,0.896561,False
+0-2,2,"R&D Spend, Marketing Spend",9186.6804,0.9416,8206.3288,6469.1817,0.916838,False
+0-3,2,"R&D Spend, State_Florida",9684.6996,0.936031,7917.829,6290.4596,0.922583,False
+0-4,2,"R&D Spend, State_New York",9674.9107,0.935719,7718.1019,6052.0314,0.926439,False
+1-2,2,"Administration, Marketing Spend",25167.3766,0.374821,27199.5582,20748.954,0.086412,False
+1-3,2,"Administration, State_Florida",45803.4191,-0.637179,30236.0954,23960.1102,-0.128958,False
+1-4,2,"Administration, State_New York",43959.0938,-0.369429,32961.6346,23031.8328,-0.341665,False
+2-3,2,"Marketing Spend, State_Florida",27116.1991,0.238029,30287.7428,24288.7892,-0.132818,False
+2-4,2,"Marketing Spend, State_New York",27202.7455,0.252196,29686.1296,24161.4968,-0.088262,False
+3-4,2,"State_Florida, State_New York",45066.6247,-0.608695,35902.0819,24725.6594,-0.591717,False
+0-1-2,3,"R&D Spend, Administration, Marketing Spend",9104.6812,0.939939,8995.9058,6979.1523,0.900065,False
+0-1-3,3,"R&D Spend, Administration, State_Florida",9410.0596,0.936319,9284.3105,7429.9615,0.893555,False
+0-1-4,3,"R&D Spend, Administration, State_New York",9309.5917,0.937731,9141.9616,7214.748,0.896794,False
+0-2-3,3,"R&D Spend, Marketing Spend, State_Florida",9417.2632,0.93906,8248.672,6466.2329,0.915978,False
+0-2-4,3,"R&D Spend, Marketing Spend, State_New York",9460.921,0.938695,8242.7826,6430.5784,0.916098,False
+0-3-4,3,"R&D Spend, State_Florida, State_New York",10007.9149,0.932634,7946.3722,6296.7835,0.922023,False
+1-2-3,3,"Administration, Marketing Spend, State_Florida",26533.0652,0.284532,27470.1798,21243.2407,0.068143,False
+1-2-4,3,"Administration, Marketing Spend, State_New York",26985.0826,0.302442,26803.7719,20592.6591,0.112807,False
+1-3-4,3,"Administration, State_Florida, State_New York",46264.9645,-0.754371,33394.9526,23171.2586,-0.377172,False
+2-3-4,3,"Marketing Spend, State_Florida, State_New York",27562.9124,0.221394,30017.9069,24407.9312,-0.112724,False
+0-1-2-3,4,"R&D Spend, Administration, Marketing Spend, State_Florida",9298.9952,0.937683,9055.9578,6961.4868,0.898727,False
+0-1-2-4,4,"R&D Spend, Administration, Marketing Spend, State_New York",9303.4572,0.937701,9015.1125,6974.8731,0.899638,False
+0-1-3-4,4,"R&D Spend, Administration, State_Florida, State_New York",9633.6575,0.933763,9316.5364,7436.6155,0.892815,False
+0-2-3-4,4,"R&D Spend, Marketing Spend, State_Florida, State_New York",9655.4667,0.936369,8254.6866,6454.5101,0.915855,False
+1-2-3-4,4,"Administration, Marketing Spend, State_Florida, State_New York",27684.3431,0.25646,27244.8842,21091.6232,0.083365,False
+0-1-2-3-4,5,"R&D Spend, Administration, Marketing Spend, State_Florida, State_New York",9550.6761,0.934004,9055.9573,6961.4778,0.898727,False
