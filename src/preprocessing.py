@@ -113,8 +113,11 @@ def load_raw_dataset(config: dict[str, Any], project_root: Path) -> pd.DataFrame
 class CategoricalEncoder:
     """Deterministic One-Hot encoder fit strictly on training data.
 
-    Uses configured reference categories when provided; otherwise defaults to
-    the lexicographically first category observed in the training split.
+    When the config declares explicit ``categories`` for a categorical column,
+    the encoded feature names, order, and indices remain fixed across every CV
+    training fold even if a fold lacks one or more declared categories.
+    Unseen categories at transform time map to all-zero dummy columns without
+    ever inspecting validation or test sets.
     """
 
     def __init__(self, config: dict[str, Any]) -> None:
@@ -138,24 +141,27 @@ class CategoricalEncoder:
 
         for cat in self.config["categorical_features"]:
             col = cat["column"]
-            observed = sorted(X_raw[col].astype(str).unique().tolist())
-
-            configured_cats = [str(item["value"]) for item in cat.get("categories", [])]
+            configured_items = cat.get("categories", [])
+            configured_cats = [str(item["value"]) for item in configured_items]
             label_map = {
                 str(item["value"]): item.get("label", str(item["value"]))
-                for item in cat.get("categories", [])
+                for item in configured_items
             }
 
             if configured_cats:
-                categories = [c for c in configured_cats if c in observed]
-                for c in observed:
-                    if c not in categories:
-                        categories.append(c)
+                # Preserve the declared category schema identically across all folds.
+                categories = list(dict.fromkeys(configured_cats))
             else:
-                categories = observed
+                # Fall back strictly to categories observed in the training fold only.
+                categories = sorted(X_raw[col].astype(str).unique().tolist())
 
-            ref = str(cat.get("reference_category", categories[0]))
-            if ref not in categories:
+            if not categories:
+                raise ValueError(f"No categories available to encode column '{col}'.")
+
+            configured_ref = cat.get("reference_category")
+            if configured_ref is not None and str(configured_ref) in categories:
+                ref = str(configured_ref)
+            else:
                 ref = categories[0]
 
             for value in categories:

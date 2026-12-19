@@ -102,6 +102,65 @@ def test_encoder_ignores_unseen_test_category_without_leakage() -> None:
     assert encoded_unseen.iloc[0]["State_New York"] == 0.0
 
 
+def test_missing_category_in_cv_fold_keeps_stable_schema_and_runs_selection() -> None:
+    """A CV training fold missing a configured category must keep identical columns and valid selection."""
+    config = load_config(CONFIG_PATH)
+    prepared = prepare_dataset(config, PROJECT_ROOT)
+    expected_cols = [s.name for s in prepared.encoded_specs]
+
+    # Case 1: Fold missing a non-reference category ("Florida").
+    fold_no_fl = prepared.X_train_raw[prepared.X_train_raw["State"] != "Florida"].copy()
+    enc_no_fl = CategoricalEncoder(config).fit(fold_no_fl)
+    X_tr_no_fl = enc_no_fl.transform(fold_no_fl)
+    X_va_with_fl_and_unseen = prepared.X_train_raw[prepared.X_train_raw["State"] == "Florida"].copy()
+    X_va_with_fl_and_unseen.iloc[0, X_va_with_fl_and_unseen.columns.get_loc("State")] = "Texas"
+    X_va_encoded = enc_no_fl.transform(X_va_with_fl_and_unseen)
+
+    assert list(X_tr_no_fl.columns) == expected_cols
+    assert list(X_va_encoded.columns) == expected_cols
+    assert (X_tr_no_fl["State_Florida"] == 0.0).all()
+    assert X_va_encoded.iloc[0]["State_Florida"] == 0.0
+    assert X_va_encoded.iloc[0]["State_New York"] == 0.0
+    if len(X_va_encoded) > 1:
+        assert X_va_encoded.iloc[1]["State_Florida"] == 1.0
+
+    # Case 2: Fold missing the configured reference category ("California").
+    fold_no_ca = prepared.X_train_raw[prepared.X_train_raw["State"] != "California"].copy()
+    enc_no_ca = CategoricalEncoder(config).fit(fold_no_ca)
+    assert [s.name for s in enc_no_ca.encoded_specs] == expected_cols
+
+    # Case 3: End-to-end outer CV study where an outer training fold completely lacks "Florida".
+    # Replace "Florida" in all rows outside fold 1's validation indices so outer fold 1 train has no "Florida".
+    from sklearn.model_selection import KFold
+
+    kf = KFold(n_splits=5, shuffle=True, random_state=42)
+    fold1_tr_pos, _ = next(kf.split(prepared.X_train_raw))
+    X_train_sparse_raw = prepared.X_train_raw.copy()
+    fold1_tr_idx = X_train_sparse_raw.index[fold1_tr_pos]
+    mask_fl = X_train_sparse_raw.loc[fold1_tr_idx, "State"] == "Florida"
+    X_train_sparse_raw.loc[fold1_tr_idx[mask_fl], "State"] = "California"
+
+    full_enc = CategoricalEncoder(config).fit(X_train_sparse_raw)
+    sparse_prepared = replace(
+        prepared,
+        X_train_raw=X_train_sparse_raw,
+        X_train=full_enc.transform(X_train_sparse_raw),
+        X_test=full_enc.transform(prepared.X_test_raw),
+    )
+
+    fs_res = run_feature_selection_study(sparse_prepared)
+    assert fs_res["feature_names"] == expected_cols
+    assert len(fs_res["method_comparisons"]) == 6
+    for method in fs_res["method_comparisons"]:
+        assert math.isfinite(method["outer_cv_rmse_mean"])
+        assert math.isfinite(method["outer_cv_r2_mean"])
+    for mid in ("lasso", "elasticnet", "rfe", "sfs", "exhaustive"):
+        assert [row["k"] for row in fs_res["progressions"][mid]] == [1, 2, 3, 4, 5]
+        for row in fs_res["progressions"][mid]:
+            assert math.isfinite(row["outer_cv_rmse"])
+            assert math.isfinite(row["outer_cv_r2"])
+
+
 def test_rank_deficient_subset_handled_without_nan_or_inf() -> None:
     """Rank-deficient design matrices must export None for invalid PI/VIF and remain strict JSON."""
     config = load_config(CONFIG_PATH)

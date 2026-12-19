@@ -194,7 +194,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     $('rec-criterion').textContent = `挑選依據：${recommended.selection_criterion}`;
 
     $('kpi-cv-rmse').textContent = fmtUnit(recommended.outer_cv_rmse_mean, unit);
-    $('kpi-cv-std').textContent = `訓練集 5-fold CV ± ${fmt(recommended.outer_cv_rmse_std)}（防洩漏選模）`;
+    $('kpi-cv-std').textContent = `Nested / Outer 5-fold CV ± ${fmt(recommended.outer_cv_rmse_std)}（每折內重新選模）`;
     $('kpi-test-rmse').textContent = fmtUnit(recommended.test_rmse, unit);
     $('kpi-test-mae').textContent = fmtUnit(recommended.test_mae, unit);
     $('kpi-test-r2').textContent = fmt(recommended.test_r2, 4);
@@ -357,7 +357,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           const color = ALGO_COLORS[m.id] || '#334155';
           const isBaseline = m.id === 'baseline';
           return {
-            label: `${m.short_name} (CV)`,
+            label: `${m.short_name} (Nested CV)`,
             data: Array.from({ length: p }, (_, i) => (byK.has(i + 1) ? byK.get(i + 1) : null)),
             borderColor: color,
             backgroundColor: color,
@@ -377,7 +377,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
       return [
         {
-          label: '訓練集外層 5-fold CV',
+          label: 'Nested / Outer 5-fold CV（每折重選）',
           data: Array.from({ length: p }, (_, i) => (byK.has(i + 1) ? byK.get(i + 1)[metricCv] : null)),
           borderColor: color,
           backgroundColor: color,
@@ -399,10 +399,16 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     };
 
     const badgeText = compareAll
-      ? '全部演算法 CV 比較'
-      : (methods.find((m) => m.id === focusAlgo)?.short_name || focusAlgo);
+      ? '全部演算法 Nested CV 比較'
+      : `${methods.find((m) => m.id === focusAlgo)?.short_name || focusAlgo} · Nested CV`;
     $('rmse-chart-badge').textContent = badgeText;
     $('r2-chart-badge').textContent = badgeText;
+
+    const subPrefix = compareAll
+      ? '各演算法 Nested / Outer 5-fold CV（每折內重新選模）比較'
+      : 'Nested / Outer 5-fold CV（每折內重新選模，實線）與測試集（參考，虛線）';
+    $('rmse-chart-sub').textContent = subPrefix;
+    $('r2-chart-sub').textContent = subPrefix;
 
     destroyChart('rmseK');
     state.charts.rmseK = new Chart($('chart-rmse-k'), {
@@ -475,7 +481,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     $('equation-stats').innerHTML = `
       <span>訓練集 R²：<strong>${fmt(model.metrics.train_r2, 4)}</strong></span>
       <span>Adjusted R²：<strong>${fmt(model.metrics.adjusted_r2, 4)}</strong></span>
-      <span>固定子集合 CV RMSE：<strong>${fmtUnit(model.metrics.fixed_cv_rmse, unit)}</strong></span>
+      <span>Fixed-Subset CV RMSE（固定組合）：<strong>${fmtUnit(model.metrics.fixed_cv_rmse, unit)}</strong></span>
       <span>測試集 RMSE：<strong>${fmtUnit(model.metrics.test_rmse, unit)}</strong></span>
       <span>測試集 R²：<strong>${fmt(model.metrics.test_r2, 4)}</strong></span>
     `;
@@ -779,7 +785,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     link.textContent = meta.data_source_label || meta.data_source_url;
     link.href = meta.data_source_url || '#';
 
-    $('methodology-split-info').innerHTML = `<strong>切分與驗證設定：</strong>共 ${meta.n_total} 筆資料，以 <code>random_state = ${meta.random_state}</code> 切分為訓練集 ${meta.n_train} 筆（${Math.round((1 - meta.test_size) * 100)}%）與保留測試集 ${meta.n_test} 筆（${Math.round(meta.test_size * 100)}%）；所有標準化與特徵選擇均於訓練集內層／外層 ${meta.cv_folds}-fold CV 完成。`;
+    $('methodology-split-info').innerHTML = `<strong>切分與驗證設定：</strong>共 ${meta.n_total} 筆資料，以 <code>random_state = ${meta.random_state}</code> 切分為訓練集 ${meta.n_train} 筆（${Math.round((1 - meta.test_size) * 100)}%）與保留測試集 ${meta.n_test} 筆（${Math.round(meta.test_size * 100)}%）。方法比較與推薦採用 <strong>Nested / Outer ${meta.cv_folds}-fold CV</strong>（每折內獨立執行前處理與特徵選擇）；個別模型檢視則另行提供固定組合之 <strong>Fixed-Subset ${meta.cv_folds}-fold CV</strong>（僅重訓 OLS）。`;
 
     $('methodology-limitations').innerHTML = (meta.limitations || [])
       .map((item) => `<li>${item}</li>`)

@@ -99,9 +99,9 @@
 
       <div class="kpi-grid" aria-live="polite">
         <article class="kpi-card">
-          <span class="kpi-title">推薦模型外層 CV RMSE</span>
+          <span class="kpi-title">推薦方法 Nested / Outer CV RMSE</span>
           <strong class="kpi-value" id="kpi-cv-rmse">—</strong>
-          <small class="kpi-note" id="kpi-cv-std">訓練集 5-fold CV（防洩漏選模依據）</small>
+          <small class="kpi-note" id="kpi-cv-std">外層 5-fold CV（每折內重新選模，防洩漏依據）</small>
         </article>
         <article class="kpi-card">
           <span class="kpi-title">保留測試集 RMSE</span>
@@ -169,7 +169,7 @@
             <div class="chip-list" id="active-feature-chips"></div>
           </div>
           <div class="active-metrics-inline">
-            <div><span>固定子集合 CV RMSE</span><strong id="active-cv-rmse">—</strong></div>
+            <div><span>Fixed-Subset CV RMSE（固定組合）</span><strong id="active-cv-rmse">—</strong></div>
             <div><span>Test RMSE</span><strong id="active-test-rmse">—</strong></div>
             <div><span>Test MAE</span><strong id="active-test-mae">—</strong></div>
             <div><span>Test R²</span><strong id="active-test-r2">—</strong></div>
@@ -182,7 +182,7 @@
           <div class="card-head">
             <div>
               <h3>RMSE vs. 特徵數 (k)</h3>
-              <p class="card-sub" id="rmse-chart-sub">外層 5-fold CV RMSE（實線）與測試集 RMSE（虛線）</p>
+              <p class="card-sub" id="rmse-chart-sub">Nested / Outer 5-fold CV（每折內重選，實線）與測試集（參考，虛線）</p>
             </div>
             <span class="subtle-tag" id="rmse-chart-badge">—</span>
           </div>
@@ -195,7 +195,7 @@
           <div class="card-head">
             <div>
               <h3>R² vs. 特徵數 (k)</h3>
-              <p class="card-sub" id="r2-chart-sub">外層 5-fold CV R²（實線）與測試集 R²（虛線）</p>
+              <p class="card-sub" id="r2-chart-sub">Nested / Outer 5-fold CV（每折內重選，實線）與測試集（參考，虛線）</p>
             </div>
             <span class="subtle-tag" id="r2-chart-badge">—</span>
           </div>
@@ -205,13 +205,19 @@
         </article>
       </div>
 
+      <div class="alert-banner info" role="note">
+        <strong>CV 指標定義區分：</strong>
+        折線圖與下方演算法總覽表採用 <strong>Nested / Outer 5-fold CV</strong>（每一外層訓練折皆重新執行前處理與特徵選擇，用於公平比較方法並挑選推薦模型）；
+        目前模型列與模型分析區顯示的 <strong>Fixed-Subset 5-fold CV</strong> 則是固定單一特徵組合後僅重訓 OLS 的交叉驗證分數（不含重新選模），兩者評估對象不同，數值無須相等。
+      </div>
+
       <article class="card">
         <div class="card-head">
           <div>
-            <h3>六種特徵選擇方法總覽（訓練集外層 5-fold CV）</h3>
+            <h3>六種特徵選擇方法總覽（Nested / Outer 5-fold CV）</h3>
             <p class="card-sub" id="exhaustive-note"></p>
           </div>
-          <span class="subtle-tag">防洩漏巢狀交叉驗證</span>
+          <span class="subtle-tag">防洩漏巢狀交叉驗證（每折重選）</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -220,7 +226,7 @@
                 <th>方法</th>
                 <th>特徵數</th>
                 <th>完整訓練集入選特徵</th>
-                <th>外層 CV RMSE (± SD)</th>
+                <th>Nested / Outer CV RMSE (± SD)</th>
                 <th>測試集 RMSE</th>
                 <th>測試集 MAE</th>
                 <th>測試集 R²</th>
@@ -399,7 +405,7 @@
         <article class="card mini-card">
           <span class="mini-num">05</span>
           <h3>Evaluation</h3>
-          <p>以訓練集外層 5-fold CV RMSE 決定推薦模型；保留 20% 測試集僅用於最終成效評估與殘差檢視。</p>
+          <p>以訓練集 Nested / Outer 5-fold CV RMSE（每折內重新選模）決定推薦方法，並與單一組合之 Fixed-Subset 5-fold CV 明確區分；保留 20% 測試集僅供最終評估。</p>
         </article>
         <article class="card mini-card">
           <span class="mini-num">06</span>

@@ -244,6 +244,14 @@ code {
   font-weight: 500;
 }
 
+.alert-banner.info {
+  background: var(--primary-soft);
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+  font-weight: 400;
+  font-size: 13px;
+}
+
 .alert-banner.warning {
   background: var(--warn-soft);
   color: var(--warn);
