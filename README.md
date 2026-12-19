@@ -1,9 +1,13 @@
 # Interactive Machine Learning Lab（AIoT-DA DIC2）
 
+**Live Demo**：https://sam052003.github.io/AIoT_DA_DIC2/
+
+[![Interactive Machine Learning Lab Live Demo](docs/screenshots/live-demo-banner.jpg)](https://sam052003.github.io/AIoT_DA_DIC2/)
+
 研究所 **AIoT Data Analytics（DIC2）** 課堂專題：以輕量級 **Static-First** 架構打造多元線性迴歸（Multiple Linear Regression）與特徵選擇互動式儀表板，並透過 **Antigravity Workspace Skill** 實際展示跨資料集分析管線與前端網站的直接重用。
 
-- **GitHub 儲存庫**：https://github.com/sam052003/AIoT_DA_DIC2
 - **公開展示網址（GitHub Pages Live Demo）**：https://sam052003.github.io/AIoT_DA_DIC2/（**已上線驗證通過**，驗證日期 `2026-12-20`，[Deployment Run #2](https://github.com/sam052003/AIoT_DA_DIC2/actions/runs/50515791968)）
+- **GitHub 儲存庫**：https://github.com/sam052003/AIoT_DA_DIC2
 - **建議最終繳交主題**：**Problem 2 — Building Energy Efficiency（建築物能源效率與供暖負載預測）**（詳細繳交摘要見 [docs/submission.md](docs/submission.md)）
 - **目前進度**：`W0–W4 全部完成`（GitHub Pages 線上公開網站已通過雙題目桌面與手機實機瀏覽器驗證；作業繳交狀態維持待學生於課程平台正式提交）。
 
