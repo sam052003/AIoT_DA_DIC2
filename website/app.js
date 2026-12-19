@@ -633,8 +633,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const { numerical, categorical } = state.data.input_controls;
 
     $('numerical-inputs').innerHTML = numerical
-      .map(
-        (ctrl, idx) => `
+      .map((ctrl, idx) => {
+        const stepStr = String(ctrl.step);
+        const boundDigits = stepStr.includes('.') ? stepStr.split('.')[1].length : 0;
+        return `
           <div class="input-row" id="num-row-${idx}" data-source-col="${ctrl.column}">
             <div class="input-row-top">
               <label for="num-input-${idx}">
@@ -663,13 +665,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
               value="${state.rawInputs[ctrl.column]}"
             />
             <div class="range-bounds">
-              <span>${fmt(ctrl.min, 0)}</span>
-              <span>訓練範圍：${fmt(ctrl.train_min, 0)} – ${fmt(ctrl.train_max, 0)}</span>
-              <span>${fmt(ctrl.max, 0)}</span>
+              <span>${fmt(ctrl.min, boundDigits)}</span>
+              <span>訓練範圍：${fmt(ctrl.train_min, boundDigits)} – ${fmt(ctrl.train_max, boundDigits)}</span>
+              <span>${fmt(ctrl.max, boundDigits)}</span>
             </div>
           </div>
-        `
-      )
+        `;
+      })
       .join('');
 
     $('categorical-inputs').innerHTML = categorical

@@ -65,10 +65,10 @@
 - **實際呼叫流程**：收到 W3 任務後，Agent 依 `<skills>` 規範優先讀取 `.agents/skills/interactive-ml/SKILL.md` 與設定檔範本 `.agents/skills/interactive-ml/templates/problem_config.json`，並嚴格按照其 7 步驟流程完成 Problem 2 建置與驗證，未重新設計或複製管線與網站。
 
 ### 3.2 資料來源、驗證與設定檔
-- **官方來源**：UCI Machine Learning Repository #242 — Energy Efficiency（`https://archive.ics.uci.edu/dataset/242/energy+efficiency`，原始檔案 `ENB2012_data.xlsx` 轉存為具官方欄位名稱之 `data/energy_efficiency.csv`）。
+- **官方來源**：UCI Machine Learning Repository #242 — Energy Efficiency（`https://archive.ics.uci.edu/dataset/242/energy+efficiency`，DOI: `10.24432/C51307`，原作者 A. Tsanas & A. Xifara, *Energy and Buildings* 2012；由官方 `ENB2012_data.xlsx` 轉存為具官方欄位名稱之 `data/energy_efficiency.csv`）。
 - **實測資料驗證**：
   - 總筆數 **768 筆**、10 欄（8 輸入 + 2 目標）、**0 筆缺失值**。
-  - 預測目標：`Heating Load (Y1)`（單位 `kWh/m²`）；明確排除 `Cooling Load (Y2)`。
+  - 預測目標：`Heating Load (Y1)`（原始 UCI 檔案中繼資料未標註單位欄位，依原論文 Tsanas & Xifara 2012 定義為 `kWh/m²`）；明確排除 `Cooling Load (Y2)`。
   - 類別欄位實測值：`Orientation` = `[2, 3, 4, 5]`（4 類別 → 3 dummy，基準 `2`）；`Glazing Area Distribution` = `[0, 1, 2, 3, 4, 5]`（6 類別 → 5 dummy，基準 `0`；交叉表驗證 `0` 僅於 `Glazing Area = 0` 時出現）。
   - 編碼後特徵數：**14 個**（6 數值 + 3 Orientation dummies + 5 Glazing Area Distribution dummies）。
   - 固定切分（`random_state = 42`、80/20）：訓練集 **614 筆**、保留測試集 **154 筆**。
@@ -99,7 +99,8 @@
 | **ElasticNet (L1 + L2)** | 12 | 2.8341 ± 0.1348 | 2.8724 | 2.0587 | 0.9208 | Full-rank |
 | **Exhaustive**（上限 `k <= 4`） | 4 | 2.9351 ± 0.1669 | 3.0514 | 2.1853 | 0.9107 | Full-rank |
 
-- **推薦模型**：**RFE（k = 10）**，排除 `Wall Area`（自動解除完全共線性）與 3 個 `Orientation` dummy，完整訓練集 OLS 固定組合 CV RMSE 為 `2.8178 ± 0.1376 kWh/m²`，保留測試集 RMSE `2.8638 kWh/m²`、MAE `2.0513 kWh/m²`、R² `0.9213`。
+- **推薦模型**：**RFE（k = 10）**，排除 `Wall Area`（解除 `Surface Area = Wall Area + 2 × Roof Area` 之完全線性相依，使設計矩陣恢復滿秩）與 3 個 `Orientation` dummy；因 RFE 在 5 個外層折皆選出相同 10 特徵組合，其 Nested / Outer 5-fold CV RMSE 與 Fixed-Subset 5-fold CV RMSE 皆為 `2.8178 ± 0.1376 kWh/m²`，保留測試集 RMSE `2.8638 kWh/m²`、MAE `2.0513 kWh/m²`、R² `0.9213`。
+- **滿秩（Full-Rank）與高度多重共線性之區分**：滿秩僅表示解除完全共線性（rank deficiency），使共變異數矩陣可逆並能計算 VIF、p 值與 95% PI，**並不代表所有多重共線性已被消除**；推薦之 RFE `k = 10` 模型中，`Relative Compactness`（VIF = `105.05`）、`Surface Area`（VIF = `112.37`）與 `Roof Area`（VIF = `32.11`）仍存在高度非完全多重共線性，且 OLS 推論與 95% 預測區間皆以模型假設為前提且未做選擇後推論（post-selection inference）校正。
 
 ### 3.5 計算上限與降秩處理紀錄
 - **Exhaustive Search 上限**：14 個編碼特徵共有 `16,383` 個理論非空子集合；依 `exhaustive_max_k_when_capped = 4` 僅窮舉 `k = 1..4` 共 **1,470 個不重複候選子集合**（跨 1 次完整訓練集 + 5 個外層 CV 折 × 5 個內層 CV 折共計 `44,100` 次 OLS 內部擬合），未以任何啟發式演算法暗中替代；網頁端停用任意手動子集合勾選（僅提供 30 組預計算模型）。
