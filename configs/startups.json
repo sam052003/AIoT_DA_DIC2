@@ -1,0 +1,76 @@
+{
+  "problem_id": "startups",
+  "problem_number": "problem_01",
+  "title": "50 Startups 新創利潤預測",
+  "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+  "description": "根據 50 家新創公司的研發支出（R&D Spend）、行政支出（Administration）、行銷支出（Marketing Spend）與所在州別（State），建立多元線性迴歸模型預測公司利潤（Profit），並比較不同特徵選擇方法在精簡性與泛化誤差之間的權衡。",
+  "data_path": "data/50_Startups.csv",
+  "data_source_label": "50 Startups Dataset (GitHub Gist)",
+  "data_source_url": "https://gist.githubusercontent.com/GaneshSparkz/b5662effbdae8746f7f7d8ed70c42b2d/raw/faf8b1a0d58e251f48a647d3881e7a960c3f0925/50_Startups.csv",
+  "target": {
+    "column": "Profit",
+    "label": "公司利潤 (Profit)",
+    "unit": "USD"
+  },
+  "exclude_columns": [],
+  "numerical_features": [
+    {
+      "column": "R&D Spend",
+      "label": "研發支出 (R&D Spend)",
+      "short_label": "研發支出",
+      "unit": "USD",
+      "step": 500,
+      "default_value": 100000
+    },
+    {
+      "column": "Administration",
+      "label": "行政支出 (Administration)",
+      "short_label": "行政支出",
+      "unit": "USD",
+      "step": 500,
+      "default_value": 120000
+    },
+    {
+      "column": "Marketing Spend",
+      "label": "行銷支出 (Marketing Spend)",
+      "short_label": "行銷支出",
+      "unit": "USD",
+      "step": 1000,
+      "default_value": 200000
+    }
+  ],
+  "categorical_features": [
+    {
+      "column": "State",
+      "label": "公司所在州 (State)",
+      "short_label": "州別",
+      "reference_category": "California",
+      "categories": [
+        { "value": "California", "label": "California（加州・基準類別）" },
+        { "value": "Florida", "label": "Florida（佛羅里達州）" },
+        { "value": "New York", "label": "New York（紐約州）" }
+      ]
+    }
+  ],
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5
+  },
+  "feature_selection": {
+    "exhaustive_full_feature_limit": 10,
+    "exhaustive_max_k_when_capped": 4,
+    "manual_subset_feature_limit": 8
+  },
+  "output": {
+    "results_dir": "results/problem_01",
+    "web_data_path": "website/data/startups.json",
+    "registry_path": "website/data/registry.json"
+  },
+  "limitations": [
+    "資料集僅含 50 筆觀測值（訓練 40 筆、測試 10 筆），測試集指標對資料切分較敏感。",
+    "所有特徵選擇、標準化與超參數調整皆嚴格在訓練集（及各外層訓練折）內完成，推薦模型依訓練集 5-fold CV RMSE 決定，不以測試集挑選模型。",
+    "OLS 係數 p 值與 95% 預測區間皆以常態、線性與同質變異數假設為前提，且未針對特徵選擇後推論（post-selection inference）進行額外校正。",
+    "網頁端即時預測係直接使用 Python 離線訓練並匯出之 OLS 係數與共變異數矩陣，未於瀏覽器內重新訓練模型。"
+  ]
+}

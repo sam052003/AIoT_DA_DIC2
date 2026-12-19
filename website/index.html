@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Machine Learning Lab｜AIoT-DA DIC2</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <meta
+    name="description"
+    content="研究所 AIoT Data Analytics DIC2 互動式多元線性迴歸與特徵選擇實驗室（Static-First）。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-bar">
+      <div class="brand-block">
+        <span class="brand-kicker">AIoT-DA · DIC2</span>
+        <a href="#overview" class="brand-title">Interactive Machine Learning Lab</a>
+      </div>
+
+      <nav class="main-nav" aria-label="主要導覽">
+        <a href="#overview">總覽</a>
+        <a href="#feature-selection">特徵選擇</a>
+        <a href="#model-analysis">模型分析</a>
+        <a href="#prediction">互動預測</a>
+        <a href="#methodology">方法說明</a>
+      </nav>
+
+      <div class="problem-switcher">
+        <label for="problem-select">題目切換</label>
+        <select id="problem-select" aria-label="選擇資料集題目"></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <div id="load-error" class="alert-banner error" hidden role="alert"></div>
+
+    <!-- A. Overview -->
+    <section id="overview" class="section-block">
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="pill pill-accent" id="problem-badge">Problem 1</span>
+            <span class="pill" id="split-badge">80 / 20 Split · Seed 42 · 5-fold CV</span>
+            <span class="pill pill-outline">Static-First · 瀏覽器端推論</span>
+          </div>
+          <h1 id="problem-title">載入中...</h1>
+          <p class="hero-subtitle" id="problem-subtitle"></p>
+          <p class="hero-desc" id="problem-description"></p>
+        </div>
+
+        <div class="hero-meta-card">
+          <h2>資料集摘要</h2>
+          <dl class="meta-list">
+            <div>
+              <dt>觀測總數</dt>
+              <dd id="meta-total">—</dd>
+            </div>
+            <div>
+              <dt>訓練／測試切分</dt>
+              <dd id="meta-split">—</dd>
+            </div>
+            <div>
+              <dt>預測目標 (Target)</dt>
+              <dd id="meta-target">—</dd>
+            </div>
+            <div>
+              <dt>輸入特徵（原始 → 編碼）</dt>
+              <dd id="meta-features-count">—</dd>
+            </div>
+          </dl>
+          <div class="meta-feature-tags" id="meta-input-tags"></div>
+        </div>
+      </div>
+
+      <div class="recommend-strip">
+        <div class="recommend-text">
+          <span class="recommend-label">訓練集 5-fold CV 推薦模型</span>
+          <strong id="rec-summary-text">—</strong>
+          <small id="rec-criterion"></small>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-load-recommended">
+          套用推薦模型
+        </button>
+      </div>
+
+      <div class="kpi-grid" aria-live="polite">
+        <article class="kpi-card">
+          <span class="kpi-title">推薦方法 Nested / Outer CV RMSE</span>
+          <strong class="kpi-value" id="kpi-cv-rmse">—</strong>
+          <small class="kpi-note" id="kpi-cv-std">外層 5-fold CV（每折內重新選模，防洩漏依據）</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-title">保留測試集 RMSE</span>
+          <strong class="kpi-value" id="kpi-test-rmse">—</strong>
+          <small class="kpi-note">均方根誤差（越低越好）</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-title">保留測試集 MAE</span>
+          <strong class="kpi-value" id="kpi-test-mae">—</strong>
+          <small class="kpi-note">平均絕對誤差（越低越好）</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-title">保留測試集 R²</span>
+          <strong class="kpi-value" id="kpi-test-r2">—</strong>
+          <small class="kpi-note">決定係數（越接近 1 越好）</small>
+        </article>
+      </div>
+    </section>
+
+    <!-- B. Feature Selection -->
+    <section id="feature-selection" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-step">SECTION 02</span>
+          <h2>特徵選擇與演算法比較</h2>
+        </div>
+        <p class="section-lead">
+          切換不同特徵選擇演算法、調整特徵數 <code>k</code> 或手動勾選特徵子集合，觀察外層 5-fold CV 與測試集誤差變化。
+        </p>
+      </div>
+
+      <div class="card control-card">
+        <div class="control-row">
+          <div class="control-group">
+            <span class="control-label">1. 選擇特徵選擇演算法</span>
+            <div class="algo-tabs" id="algo-tabs" role="tablist" aria-label="特徵選擇演算法"></div>
+          </div>
+        </div>
+
+        <div class="control-split">
+          <div class="control-group slider-group">
+            <div class="slider-header">
+              <label for="k-slider" class="control-label">2. 特徵數量滑桿 (k)</label>
+              <span class="k-pill" id="k-display">k = 3</span>
+            </div>
+            <input type="range" id="k-slider" min="1" max="5" step="1" value="3" />
+            <div class="slider-ticks" id="k-ticks"></div>
+            <p class="helper-text" id="k-helper"></p>
+          </div>
+
+          <div class="control-group manual-group">
+            <div class="slider-header">
+              <span class="control-label">3. 手動特徵子集合勾選</span>
+              <span class="subtle-tag" id="subset-mode-tag">演算法模式</span>
+            </div>
+            <div class="checkbox-grid" id="manual-checkboxes"></div>
+            <p class="helper-text" id="manual-helper"></p>
+          </div>
+        </div>
+
+        <div class="active-model-bar" aria-live="polite">
+          <div>
+            <span class="active-label">目前檢視模型</span>
+            <strong id="active-model-title">—</strong>
+            <div class="chip-list" id="active-feature-chips"></div>
+          </div>
+          <div class="active-metrics-inline">
+            <div><span>Fixed-Subset CV RMSE（固定組合）</span><strong id="active-cv-rmse">—</strong></div>
+            <div><span>Test RMSE</span><strong id="active-test-rmse">—</strong></div>
+            <div><span>Test MAE</span><strong id="active-test-mae">—</strong></div>
+            <div><span>Test R²</span><strong id="active-test-r2">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-grid-2">
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>RMSE vs. 特徵數 (k)</h3>
+              <p class="card-sub" id="rmse-chart-sub">Nested / Outer 5-fold CV（每折內重選，實線）與測試集（參考，虛線）</p>
+            </div>
+            <span class="subtle-tag" id="rmse-chart-badge">—</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-rmse-k"></canvas>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>R² vs. 特徵數 (k)</h3>
+              <p class="card-sub" id="r2-chart-sub">Nested / Outer 5-fold CV（每折內重選，實線）與測試集（參考，虛線）</p>
+            </div>
+            <span class="subtle-tag" id="r2-chart-badge">—</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-r2-k"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <div class="alert-banner info" role="note">
+        <strong>CV 指標定義區分：</strong>
+        折線圖與下方演算法總覽表採用 <strong>Nested / Outer 5-fold CV</strong>（每一外層訓練折皆重新執行前處理與特徵選擇，用於公平比較方法並挑選推薦模型）；
+        目前模型列與模型分析區顯示的 <strong>Fixed-Subset 5-fold CV</strong> 則是固定單一特徵組合後僅重訓 OLS 的交叉驗證分數（不含重新選模），兩者評估對象不同，數值無須相等。
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>六種特徵選擇方法總覽（Nested / Outer 5-fold CV）</h3>
+            <p class="card-sub" id="exhaustive-note"></p>
+          </div>
+          <span class="subtle-tag">防洩漏巢狀交叉驗證（每折重選）</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>特徵數</th>
+                <th>完整訓練集入選特徵</th>
+                <th>Nested / Outer CV RMSE (± SD)</th>
+                <th>測試集 RMSE</th>
+                <th>測試集 MAE</th>
+                <th>測試集 R²</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="method-comparison-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- C. Model Analysis -->
+    <section id="model-analysis" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-step">SECTION 03</span>
+          <h2>模型分析與殘差診斷</h2>
+        </div>
+        <p class="section-lead">
+          以下方程式、迴歸係數、統計檢定與診斷圖表皆來自目前選定子集合於完整訓練集重新擬合之 OLS 模型。
+        </p>
+      </div>
+
+      <div id="rank-warning" class="alert-banner warning" hidden role="status"></div>
+
+      <article class="card equation-card">
+        <div class="card-head">
+          <div>
+            <h3>動態 OLS 迴歸方程式</h3>
+            <p class="card-sub" id="equation-sub">隨演算法、特徵數或手動子集合即時切換</p>
+          </div>
+          <div class="chip-list" id="analysis-feature-chips"></div>
+        </div>
+        <div class="equation-box" id="regression-equation">—</div>
+        <div class="equation-stats" id="equation-stats"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>迴歸係數與共線性診斷表（Statsmodels OLS）</h3>
+            <p class="card-sub">呈現原始尺度係數 β、標準誤 SE、t 統計量、p 值、95% 信賴區間與 VIF。</p>
+          </div>
+          <span class="subtle-tag">訓練集 OLS 推論</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>變數</th>
+                <th>係數 β</th>
+                <th>標準誤 SE</th>
+                <th>t 值</th>
+                <th>p 值</th>
+                <th>95% 信賴區間</th>
+                <th>VIF</th>
+              </tr>
+            </thead>
+            <tbody id="coef-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="chart-grid-2">
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>實際值 vs. 預測值（Actual vs. Predicted）</h3>
+              <p class="card-sub">保留測試集觀測值，愈靠近 45° 虛線表示預測愈準確。</p>
+            </div>
+            <span class="subtle-tag">測試集</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-actual-pred"></canvas>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-head">
+            <div>
+              <h3>殘差分布圖（Residuals vs. Predicted）</h3>
+              <p class="card-sub">殘差 = 實際值 − 預測值，觀察誤差是否隨機分布於 0 軸附近。</p>
+            </div>
+            <span class="subtle-tag">測試集</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-residuals"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- D. Interactive Prediction -->
+    <section id="prediction" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-step">SECTION 04</span>
+          <h2>互動式即時預測</h2>
+        </div>
+        <p class="section-lead">
+          調整數值滑桿與類別選項，直接透過 Python 離線訓練並匯出之 OLS 係數與共變異數矩陣於瀏覽器端即時計算預測值與 95% 預測區間。
+        </p>
+      </div>
+
+      <div class="prediction-layout">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>輸入特徵設定</h3>
+              <p class="card-sub">未納入目前選定模型之特徵將標示為未啟用，不影響此模型預測。</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btn-reset-inputs">
+              ↺ 重設預設值
+            </button>
+          </div>
+
+          <div id="numerical-inputs" class="inputs-stack"></div>
+          <div id="categorical-inputs" class="inputs-stack"></div>
+        </article>
+
+        <article class="card prediction-result-card" aria-live="polite">
+          <div class="inference-badge">瀏覽器端推論（離線訓練模型係數）</div>
+          <span class="pred-caption" id="pred-target-label">預測結果</span>
+          <div class="pred-main-value" id="pred-value">—</div>
+
+          <div class="pi-panel" id="pi-panel">
+            <span class="pi-label">95% 新觀測預測區間（Prediction Interval）</span>
+            <strong class="pi-range" id="pred-interval">—</strong>
+            <small class="pi-note" id="pred-pi-note"></small>
+          </div>
+
+          <div id="extrapolation-warning" class="alert-banner warning compact" hidden></div>
+
+          <div class="pred-breakdown">
+            <h4>目前模型套用之係數項目</h4>
+            <ul id="pred-terms-list"></ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- E. Methodology -->
+    <section id="methodology" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-step">SECTION 05</span>
+          <h2>方法論與實作說明</h2>
+        </div>
+        <p class="section-lead">
+          依精簡 CRISP-DM 流程設計，強調無資料洩漏之模型評估、統計透明度與跨資料集可重用架構。
+        </p>
+      </div>
+
+      <div class="crisp-grid">
+        <article class="card mini-card">
+          <span class="mini-num">01</span>
+          <h3>Business Understanding</h3>
+          <p>明確界定連續目標變數預測問題，兼顧預測誤差（RMSE / MAE）與線性迴歸模型可解釋性。</p>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-num">02</span>
+          <h3>Data Understanding</h3>
+          <p>檢查資料筆數、欄位型別、缺失值與數值／類別分布，排除非輸入欄位（避免目標洩漏）。</p>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-num">03</span>
+          <h3>Data Preparation</h3>
+          <p>固定 random seed = 42 進行 80/20 切分；類別 One-Hot 編碼與數值標準化皆僅於訓練折內 fit。</p>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-num">04</span>
+          <h3>Modeling</h3>
+          <p>比較 Baseline、Lasso、ElasticNet、RFE、SFS 與 Exhaustive 六種特徵策略，並以 OLS 擬合最終迴歸模型。</p>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-num">05</span>
+          <h3>Evaluation</h3>
+          <p>以訓練集 Nested / Outer 5-fold CV RMSE（每折內重新選模）決定推薦方法，並與單一組合之 Fixed-Subset 5-fold CV 明確區分；保留 20% 測試集僅供最終評估。</p>
+        </article>
+        <article class="card mini-card">
+          <span class="mini-num">06</span>
+          <h3>Deployment</h3>
+          <p>採 Static-First 架構，由 Python 匯出嚴格合法 JSON，前端純靜態載入並於瀏覽器端進行即時推論。</p>
+        </article>
+      </div>
+
+      <div class="method-info-grid">
+        <article class="card">
+          <h3>特徵選擇演算法簡介</h3>
+          <ul class="method-desc-list" id="methodology-algo-list"></ul>
+        </article>
+
+        <article class="card">
+          <h3>資料來源與模型限制</h3>
+          <p class="source-row">
+            <strong>資料集來源：</strong>
+            <a id="methodology-source-link" href="#" target="_blank" rel="noopener noreferrer">—</a>
+          </p>
+          <p class="source-row" id="methodology-split-info"></p>
+          <h4>重要注意事項與限制</h4>
+          <ul class="limitations-list" id="methodology-limitations"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Interactive Machine Learning Lab · AIoT Data Analytics DIC2</span>
+      <span>Static-First Dashboard（Python 離線訓練 → JSON → Vanilla JS + Chart.js）</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

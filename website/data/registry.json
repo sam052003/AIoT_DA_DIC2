@@ -1,0 +1,12 @@
+{
+  "default_problem": "startups",
+  "problems": [
+    {
+      "id": "startups",
+      "problem_number": "problem_01",
+      "title": "50 Startups 新創利潤預測",
+      "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+      "data_file": "data/startups.json"
+    }
+  ]
+}

@@ -1,0 +1,573 @@
+{
+  "meta": {
+    "problem_id": "startups",
+    "problem_number": "problem_01",
+    "title": "50 Startups 新創利潤預測",
+    "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+    "description": "根據 50 家新創公司的研發支出（R&D Spend）、行政支出（Administration）、行銷支出（Marketing Spend）與所在州別（State），建立多元線性迴歸模型預測公司利潤（Profit），並比較不同特徵選擇方法在精簡性與泛化誤差之間的權衡。",
+    "data_source_label": "50 Startups Dataset (GitHub Gist)",
+    "data_source_url": "https://gist.githubusercontent.com/GaneshSparkz/b5662effbdae8746f7f7d8ed70c42b2d/raw/faf8b1a0d58e251f48a647d3881e7a960c3f0925/50_Startups.csv",
+    "target": {
+      "column": "Profit",
+      "label": "公司利潤 (Profit)",
+      "unit": "USD"
+    },
+    "n_total": 50,
+    "n_train": 40,
+    "n_test": 10,
+    "n_raw_features": 4,
+    "n_encoded_features": 5,
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5,
+    "limitations": [
+      "資料集僅含 50 筆觀測值（訓練 40 筆、測試 10 筆），測試集指標對資料切分較敏感。",
+      "所有特徵選擇、標準化與超參數調整皆嚴格在訓練集（及各外層訓練折）內完成，推薦模型依訓練集 5-fold CV RMSE 決定，不以測試集挑選模型。",
+      "OLS 係數 p 值與 95% 預測區間皆以常態、線性與同質變異數假設為前提，且未針對特徵選擇後推論（post-selection inference）進行額外校正。",
+      "網頁端即時預測係直接使用 Python 離線訓練並匯出之 OLS 係數與共變異數矩陣，未於瀏覽器內重新訓練模型。"
+    ]
+  },
+  "capabilities": {
+    "manual_subset_supported": true,
+    "n_exported_models": 31,
+    "total_possible_subsets": 31,
+    "exhaustive_meta": {
+      "capped": false,
+      "evaluated_ks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "max_k_evaluated": 5,
+      "subsets_evaluated": 31,
+      "total_possible_subsets": 31,
+      "note": "已完整窮舉全部 31 個非空特徵子集合（k = 1..5）。"
+    }
+  },
+  "recommended": {
+    "method_id": "lasso",
+    "method_name": "Lasso (L1)",
+    "subset_key": "0-1-2",
+    "n_features": 3,
+    "selected_features": [
+      "R&D Spend",
+      "Administration",
+      "Marketing Spend"
+    ],
+    "outer_cv_rmse_mean": 9495.814244999692,
+    "outer_cv_rmse_std": 3174.7623247639895,
+    "outer_cv_r2_mean": 0.9362691199576533,
+    "test_rmse": 8995.905803361416,
+    "test_mae": 6979.152252370399,
+    "test_r2": 0.900065308303732,
+    "selection_criterion": "訓練集外層 5-fold CV RMSE 最低（平手時優先選擇特徵數較少之精簡模型）"
+  },
+  "recommended_model": {
+    "subset_key": "0-1-2",
+    "indices": [
+      0,
+      1,
+      2
+    ],
+    "n_features": 3,
+    "features": [
+      "R&D Spend",
+      "Administration",
+      "Marketing Spend"
+    ],
+    "feature_labels": [
+      "研發支出",
+      "行政支出",
+      "行銷支出"
+    ],
+    "rank_deficient": false,
+    "matrix_rank": 4,
+    "diagnostics_note": null,
+    "equation": "Profit = 54,071.8757 + 0.8038 × R&D Spend - 0.0679 × Administration + 0.0312 × Marketing Spend",
+    "metrics": {
+      "fixed_cv_rmse": 9104.681197069243,
+      "fixed_cv_rmse_std": 3345.0861952945443,
+      "fixed_cv_r2": 0.9399392913746605,
+      "train_rmse": 8938.013440232064,
+      "train_r2": 0.9535927757257411,
+      "adjusted_r2": 0.9497255070362195,
+      "test_rmse": 8995.905803361416,
+      "test_mae": 6979.152252370399,
+      "test_r2": 0.900065308303732
+    },
+    "coefficients": [
+      {
+        "name": "const",
+        "label": "截距項 (Intercept)",
+        "short_label": "Intercept",
+        "coef": 54071.875745990896,
+        "se": 8166.659947816466,
+        "t_stat": 6.6210514569604655,
+        "p_value": 1.0366753805122326e-07,
+        "ci_lower": 37509.12169777701,
+        "ci_upper": 70634.62979420478,
+        "vif": null
+      },
+      {
+        "name": "R&D Spend",
+        "label": "研發支出 (R&D Spend)",
+        "short_label": "研發支出",
+        "coef": 0.8037792756297524,
+        "se": 0.05053425022285642,
+        "t_stat": 15.90563374513483,
+        "p_value": 7.338837206467582e-18,
+        "ci_lower": 0.7012910659087324,
+        "ci_upper": 0.9062674853507724,
+        "vif": 2.574082735664086
+      },
+      {
+        "name": "Administration",
+        "label": "行政支出 (Administration)",
+        "short_label": "行政支出",
+        "coef": -0.06792917400150017,
+        "se": 0.05898024198614568,
+        "t_stat": -1.1517276246078572,
+        "p_value": 0.25702465026460497,
+        "ci_lower": -0.1875466489499775,
+        "ci_upper": 0.051688300946977156,
+        "vif": 1.1520012494139666
+      },
+      {
+        "name": "Marketing Spend",
+        "label": "行銷支出 (Marketing Spend)",
+        "short_label": "行銷支出",
+        "coef": 0.03124154589773291,
+        "se": 0.020921171908634052,
+        "t_stat": 1.4932980826394193,
+        "p_value": 0.14407259551234858,
+        "ci_lower": -0.011188557343648528,
+        "ci_upper": 0.07367164913911435,
+        "vif": 2.5372571088188756
+      }
+    ],
+    "test_points": [
+      {
+        "row_id": 14,
+        "actual": 134307.35,
+        "predicted": 126703.0271646076,
+        "residual": 7604.322835392406
+      },
+      {
+        "row_id": 40,
+        "actual": 81005.76,
+        "predicted": 84894.75081555644,
+        "residual": -3888.990815556448
+      },
+      {
+        "row_id": 31,
+        "actual": 99937.59,
+        "predicted": 98893.41815973517,
+        "residual": 1044.1718402648257
+      },
+      {
+        "row_id": 46,
+        "actual": 64926.08,
+        "predicted": 46501.708150359904,
+        "residual": 18424.371849640098
+      },
+      {
+        "row_id": 18,
+        "actual": 125370.37,
+        "predicted": 129128.3973438091,
+        "residual": -3758.02734380911
+      },
+      {
+        "row_id": 49,
+        "actual": 35673.41,
+        "predicted": 50992.694862610275,
+        "residual": -15319.284862610271
+      },
+      {
+        "row_id": 27,
+        "actual": 105733.54,
+        "predicted": 109016.55365780124,
+        "residual": -3283.013657801246
+      },
+      {
+        "row_id": 26,
+        "actual": 107404.34,
+        "predicted": 100878.4641454012,
+        "residual": 6525.875854598795
+      },
+      {
+        "row_id": 33,
+        "actual": 97427.84,
+        "predicted": 97700.59638628676,
+        "residual": -272.75638628676825
+      },
+      {
+        "row_id": 20,
+        "actual": 122776.86,
+        "predicted": 113106.15292225598,
+        "residual": 9670.707077744024
+      }
+    ],
+    "train_points": [
+      {
+        "row_id": 13,
+        "actual": 141585.52,
+        "predicted": 128674.21481374983,
+        "residual": 12911.30518625016
+      },
+      {
+        "row_id": 5,
+        "actual": 166187.94,
+        "predicted": 173526.3106059571,
+        "residual": -7338.370605957083
+      },
+      {
+        "row_id": 38,
+        "actual": 89949.14,
+        "predicted": 92166.2705617607,
+        "residual": -2217.1305617606995
+      },
+      {
+        "row_id": 9,
+        "actual": 152211.77,
+        "predicted": 150594.38062418398,
+        "residual": 1617.389375816012
+      },
+      {
+        "row_id": 4,
+        "actual": 182901.99,
+        "predicted": 174025.89464520637,
+        "residual": 8876.095354793622
+      },
+      {
+        "row_id": 7,
+        "actual": 156122.51,
+        "predicted": 156263.96591424508,
+        "residual": -141.45591424507438
+      },
+      {
+        "row_id": 42,
+        "actual": 77798.83,
+        "predicted": 75875.61337895619,
+        "residual": 1923.2166210438154
+      },
+      {
+        "row_id": 47,
+        "actual": 49490.75,
+        "predicted": 56544.23078959665,
+        "residual": -7053.480789596651
+      },
+      {
+        "row_id": 48,
+        "actual": 42559.73,
+        "predicted": 44872.43693282365,
+        "residual": -2312.7069328236466
+      },
+      {
+        "row_id": 16,
+        "actual": 129917.04,
+        "predicted": 145972.61347890153,
+        "residual": -16055.57347890154
+      },
+      {
+        "row_id": 10,
+        "actual": 149759.96,
+        "predicted": 155351.50728219966,
+        "residual": -5591.547282199666
+      },
+      {
+        "row_id": 17,
+        "actual": 126992.93,
+        "predicted": 116775.75522568382,
+        "residual": 10217.174774316169
+      },
+      {
+        "row_id": 25,
+        "actual": 108552.04,
+        "predicted": 113645.92925412027,
+        "residual": -5093.88925412028
+      },
+      {
+        "row_id": 35,
+        "actual": 96712.8,
+        "predicted": 87261.81601270857,
+        "residual": 9450.98398729143
+      },
+      {
+        "row_id": 32,
+        "actual": 97483.56,
+        "predicted": 95595.18956453475,
+        "residual": 1888.3704354652436
+      },
+      {
+        "row_id": 1,
+        "actual": 192261.83,
+        "predicted": 192416.046085298,
+        "residual": -154.21608529801597
+      },
+      {
+        "row_id": 45,
+        "actual": 65200.33,
+        "predicted": 62267.25077311469,
+        "residual": 2933.079226885311
+      },
+      {
+        "row_id": 28,
+        "actual": 105008.31,
+        "predicted": 114378.7451862685,
+        "residual": -9370.4351862685
+      },
+      {
+        "row_id": 34,
+        "actual": 96778.92,
+        "predicted": 98381.67577632291,
+        "residual": -1602.7557763229124
+      },
+      {
+        "row_id": 6,
+        "actual": 156991.12,
+        "predicted": 164627.81392974273,
+        "residual": -7636.693929742731
+      },
+      {
+        "row_id": 30,
+        "actual": 101004.64,
+        "predicted": 99756.02812236383,
+        "residual": 1248.611877636169
+      },
+      {
+        "row_id": 12,
+        "actual": 144259.4,
+        "predicted": 136557.0563341581,
+        "residual": 7702.343665841909
+      },
+      {
+        "row_id": 37,
+        "actual": 90708.19,
+        "predicted": 74763.90137684988,
+        "residual": 15944.288623150118
+      },
+      {
+        "row_id": 2,
+        "actual": 191792.06,
+        "predicted": 188349.65891894812,
+        "residual": 3442.401081051881
+      },
+      {
+        "row_id": 22,
+        "actual": 111313.02,
+        "predicted": 115998.26137911067,
+        "residual": -4685.2413791106665
+      },
+      {
+        "row_id": 3,
+        "actual": 191050.39,
+        "predicted": 183278.75349457946,
+        "residual": 7771.636505420553
+      },
+      {
+        "row_id": 44,
+        "actual": 69758.98,
+        "predicted": 58992.22815508297,
+        "residual": 10766.751844917024
+      },
+      {
+        "row_id": 36,
+        "actual": 96479.51,
+        "predicted": 91700.47784311543,
+        "residual": 4779.032156884568
+      },
+      {
+        "row_id": 24,
+        "actual": 108733.99,
+        "predicted": 110690.98993961631,
+        "residual": -1956.999939616304
+      },
+      {
+        "row_id": 41,
+        "actual": 78239.91,
+        "predicted": 74529.67888220373,
+        "residual": 3710.2311177962692
+      },
+      {
+        "row_id": 11,
+        "actual": 146121.95,
+        "predicted": 135634.27316124993,
+        "residual": 10487.676838750078
+      },
+      {
+        "row_id": 23,
+        "actual": 110352.25,
+        "predicted": 114682.80137715684,
+        "residual": -4330.551377156837
+      },
+      {
+        "row_id": 19,
+        "actual": 124266.9,
+        "predicted": 129275.82528705506,
+        "residual": -5008.92528705507
+      },
+      {
+        "row_id": 50,
+        "actual": 14681.4,
+        "predicted": 47536.53906776525,
+        "residual": -32855.139067765245
+      },
+      {
+        "row_id": 21,
+        "actual": 118474.03,
+        "predicted": 116958.9762135095,
+        "residual": 1515.0537864905054
+      },
+      {
+        "row_id": 8,
+        "actual": 155752.6,
+        "predicted": 159035.4836885388,
+        "residual": -3282.883688538801
+      },
+      {
+        "row_id": 43,
+        "actual": 71498.49,
+        "predicted": 71163.66669417507,
+        "residual": 334.8233058249316
+      },
+      {
+        "row_id": 15,
+        "actual": 132602.65,
+        "predicted": 147859.489540752,
+        "residual": -15256.839540752
+      },
+      {
+        "row_id": 29,
+        "actual": 103282.38,
+        "predicted": 98446.8890330281,
+        "residual": 4835.490966971905
+      },
+      {
+        "row_id": 39,
+        "actual": 81229.06,
+        "predicted": 71640.1806553671,
+        "residual": 9588.879344632893
+      }
+    ],
+    "prediction_params": {
+      "intercept": 54071.875745990896,
+      "feature_names": [
+        "R&D Spend",
+        "Administration",
+        "Marketing Spend"
+      ],
+      "coefficients": [
+        54071.875745990896,
+        0.8037792756297524,
+        -0.06792917400150017,
+        0.03124154589773291
+      ],
+      "covariance": [
+        [
+          66694334.703269646,
+          121.5408472612475,
+          -436.7968401928534,
+          -89.089637324964
+        ],
+        [
+          121.5408472612475,
+          0.002553710445586264,
+          -0.001044942828857603,
+          -0.0008201402986416025
+        ],
+        [
+          -436.7968401928534,
+          -0.001044942828857603,
+          0.0034786689447443018,
+          0.00040959181162244373
+        ],
+        [
+          -89.089637324964,
+          -0.0008201402986416025,
+          0.00040959181162244373,
+          0.0004376954340306186
+        ]
+      ],
+      "mse_resid": 88764538.06418782,
+      "df_resid": 36,
+      "t95": 2.0280940009804502,
+      "pi_valid": true
+    }
+  },
+  "methods": [
+    {
+      "method_id": "baseline",
+      "method": "Baseline (All Features)",
+      "n_features": 5,
+      "selected_features": "R&D Spend, Administration, Marketing Spend, State_Florida, State_New York",
+      "outer_cv_rmse_mean": 9550.6761,
+      "outer_cv_rmse_std": 3282.685,
+      "outer_cv_r2_mean": 0.934004,
+      "test_rmse": 9055.9573,
+      "test_mae": 6961.4778,
+      "test_r2": 0.898727
+    },
+    {
+      "method_id": "lasso",
+      "method": "Lasso (L1)",
+      "n_features": 3,
+      "selected_features": "R&D Spend, Administration, Marketing Spend",
+      "outer_cv_rmse_mean": 9495.8142,
+      "outer_cv_rmse_std": 3174.7623,
+      "outer_cv_r2_mean": 0.936269,
+      "test_rmse": 8995.9058,
+      "test_mae": 6979.1523,
+      "test_r2": 0.900065
+    },
+    {
+      "method_id": "elasticnet",
+      "method": "ElasticNet (L1 + L2)",
+      "n_features": 5,
+      "selected_features": "R&D Spend, Administration, Marketing Spend, State_Florida, State_New York",
+      "outer_cv_rmse_mean": 9550.6761,
+      "outer_cv_rmse_std": 3282.685,
+      "outer_cv_r2_mean": 0.934004,
+      "test_rmse": 9055.9573,
+      "test_mae": 6961.4778,
+      "test_r2": 0.898727
+    },
+    {
+      "method_id": "rfe",
+      "method": "RFE (Recursive Feature Elimination)",
+      "n_features": 3,
+      "selected_features": "R&D Spend, Administration, Marketing Spend",
+      "outer_cv_rmse_mean": 9519.0901,
+      "outer_cv_rmse_std": 3470.1555,
+      "outer_cv_r2_mean": 0.937316,
+      "test_rmse": 8995.9058,
+      "test_mae": 6979.1523,
+      "test_r2": 0.900065
+    },
+    {
+      "method_id": "sfs",
+      "method": "SFS (Sequential Forward Selection)",
+      "n_features": 3,
+      "selected_features": "R&D Spend, Administration, Marketing Spend",
+      "outer_cv_rmse_mean": 9532.6896,
+      "outer_cv_rmse_std": 3273.9246,
+      "outer_cv_r2_mean": 0.93529,
+      "test_rmse": 8995.9058,
+      "test_mae": 6979.1523,
+      "test_r2": 0.900065
+    },
+    {
+      "method_id": "exhaustive",
+      "method": "Exhaustive Feature Selection",
+      "n_features": 3,
+      "selected_features": "R&D Spend, Administration, Marketing Spend",
+      "outer_cv_rmse_mean": 9532.6896,
+      "outer_cv_rmse_std": 3273.9246,
+      "outer_cv_r2_mean": 0.93529,
+      "test_rmse": 8995.9058,
+      "test_mae": 6979.1523,
+      "test_r2": 0.900065
+    }
+  ]
+}

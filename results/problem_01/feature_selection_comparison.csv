@@ -1,0 +1,7 @@
+﻿method_id,method,n_features,selected_features,outer_cv_rmse_mean,outer_cv_rmse_std,outer_cv_r2_mean,test_rmse,test_mae,test_r2
+baseline,Baseline (All Features),5,"R&D Spend, Administration, Marketing Spend, State_Florida, State_New York",9550.6761,3282.685,0.934004,9055.9573,6961.4778,0.898727
+lasso,Lasso (L1),3,"R&D Spend, Administration, Marketing Spend",9495.8142,3174.7623,0.936269,8995.9058,6979.1523,0.900065
+elasticnet,ElasticNet (L1 + L2),5,"R&D Spend, Administration, Marketing Spend, State_Florida, State_New York",9550.6761,3282.685,0.934004,9055.9573,6961.4778,0.898727
+rfe,RFE (Recursive Feature Elimination),3,"R&D Spend, Administration, Marketing Spend",9519.0901,3470.1555,0.937316,8995.9058,6979.1523,0.900065
+sfs,SFS (Sequential Forward Selection),3,"R&D Spend, Administration, Marketing Spend",9532.6896,3273.9246,0.93529,8995.9058,6979.1523,0.900065
+exhaustive,Exhaustive Feature Selection,3,"R&D Spend, Administration, Marketing Spend",9532.6896,3273.9246,0.93529,8995.9058,6979.1523,0.900065
