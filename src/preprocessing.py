@@ -147,6 +147,10 @@ class CategoricalEncoder:
                 str(item["value"]): item.get("label", str(item["value"]))
                 for item in configured_items
             }
+            short_label_map = {
+                str(item["value"]): item.get("short_label", str(item["value"]))
+                for item in configured_items
+            }
 
             if configured_cats:
                 # Preserve the declared category schema identically across all folds.
@@ -173,7 +177,7 @@ class CategoricalEncoder:
                     EncodedFeatureSpec(
                         name=dummy_name,
                         label=f"{short_cat}: {label_map.get(value, value)}",
-                        short_label=f"{value}",
+                        short_label=short_label_map.get(value, f"{value}"),
                         source_column=col,
                         kind="categorical_dummy",
                         category_value=value,

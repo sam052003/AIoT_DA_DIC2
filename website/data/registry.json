@@ -7,6 +7,13 @@
       "title": "50 Startups 新創利潤預測",
       "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
       "data_file": "data/startups.json"
+    },
+    {
+      "id": "energy_efficiency",
+      "problem_number": "problem_02",
+      "title": "建築物能源效率與供暖負載預測",
+      "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+      "data_file": "data/energy_efficiency.json"
     }
   ]
 }

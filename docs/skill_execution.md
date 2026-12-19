@@ -58,12 +58,60 @@
 
 ---
 
-## 3. W3：直接套用 Skill 至 Problem 2（Building Energy Efficiency）
+## 3. W3：直接套用 Skill 至 Problem 2（Building Energy Efficiency，已完成）
 
-> **狀態：尚未執行（待 W2 PR 審查並合併至 `main` 後，於 W3 里程碑執行並補齊以下實證欄位）。**
+### 3.1 實際 Skill 探索與呼叫證據（與 W2 明確區分）
+- **與 W2 之差異**：W2 因 Skill 係於會話途中新建，僅能手動依手冊重現驗證；進入 W3 新會話後，Antigravity **正式透過內建工作區探索機制自動載入 `interactive-ml` Skill**（會話系統 `<skills>` 清單直接列出 `interactive-ml (c:\Users\sam98\Desktop\AIoT_DA_DIC2\.agents\skills\interactive-ml\SKILL.md)`）。
+- **實際呼叫流程**：收到 W3 任務後，Agent 依 `<skills>` 規範優先讀取 `.agents/skills/interactive-ml/SKILL.md` 與設定檔範本 `.agents/skills/interactive-ml/templates/problem_config.json`，並嚴格按照其 7 步驟流程完成 Problem 2 建置與驗證，未重新設計或複製管線與網站。
 
-W3 執行時將於此處記錄：
-- 實際觸發 `.agents/skills/interactive-ml/SKILL.md` 的方式與設定檔（`configs/energy_efficiency.json`）。
-- 資料驗證結果（768 筆、目標 `Heating Load (Y1)`、排除 `Cooling Load (Y2)`、14 個編碼特徵）。
-- 大特徵空間上限（`exhaustive_max_k_when_capped = 4`、手動勾選停用提示）與完全共線性（`Surface Area = Wall Area + 2 * Roof Area`）之 `null` 診斷處理結果。
-- 實際評估指標、共用網站雙題目切換驗證與測試結果。
+### 3.2 資料來源、驗證與設定檔
+- **官方來源**：UCI Machine Learning Repository #242 — Energy Efficiency（`https://archive.ics.uci.edu/dataset/242/energy+efficiency`，原始檔案 `ENB2012_data.xlsx` 轉存為具官方欄位名稱之 `data/energy_efficiency.csv`）。
+- **實測資料驗證**：
+  - 總筆數 **768 筆**、10 欄（8 輸入 + 2 目標）、**0 筆缺失值**。
+  - 預測目標：`Heating Load (Y1)`（單位 `kWh/m²`）；明確排除 `Cooling Load (Y2)`。
+  - 類別欄位實測值：`Orientation` = `[2, 3, 4, 5]`（4 類別 → 3 dummy，基準 `2`）；`Glazing Area Distribution` = `[0, 1, 2, 3, 4, 5]`（6 類別 → 5 dummy，基準 `0`；交叉表驗證 `0` 僅於 `Glazing Area = 0` 時出現）。
+  - 編碼後特徵數：**14 個**（6 數值 + 3 Orientation dummies + 5 Glazing Area Distribution dummies）。
+  - 固定切分（`random_state = 42`、80/20）：訓練集 **614 筆**、保留測試集 **154 筆**。
+  - 幾何共線性實測：`max |Surface Area - (Wall Area + 2 × Roof Area)| = 0.0`（全部 768 筆皆精確成立）。
+- **設定檔**：由 `.agents/skills/interactive-ml/templates/problem_config.json` 建立 `configs/energy_efficiency.json`，採用物理上合法的建築預設輸入（`Relative Compactness = 0.79`、`Surface Area = 637.0`、`Wall Area = 343.0`、`Roof Area = 147.0`、`Overall Height = 7.0`、`Glazing Area = 0.25`、`Orientation = 2`、`Glazing Area Distribution = 1`）。
+
+### 3.3 實際執行指令與產出檔案
+- 執行共用管線：
+  ```powershell
+  python main.py --config configs/energy_efficiency.json
+  ```
+  實測總執行時間：**14.19 秒**。
+- 產出與更新檔案：
+  - `website/data/energy_efficiency.json`（30 組預計算模型、`manual_subset_supported = false`、嚴格合法 JSON）
+  - `website/data/registry.json`（保留 `startups` 並新增 `energy_efficiency`）
+  - `results/problem_02/feature_selection_comparison.csv`
+  - `results/problem_02/all_subsets_metrics.csv`
+  - `results/problem_02/evaluation_summary.json`
+
+### 3.4 實際評估指標（Nested / Outer 5-fold CV 與保留測試集）
+
+| 方法 | 特徵數 | Nested / Outer CV RMSE (± SD) | 測試集 RMSE | 測試集 MAE | 測試集 R² | 降秩狀態 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **RFE**（CV 推薦） | 10 | **2.8178 ± 0.1376** | **2.8638** | **2.0513** | **0.9213** | Full-rank |
+| **SFS** | 10 | 2.8223 ± 0.1341 | 2.8638 | 2.0513 | 0.9213 | Full-rank |
+| **Baseline (All Features)** | 14 | 2.8285 ± 0.1381 | 2.8723 | 2.0590 | 0.9209 | **Rank-deficient** |
+| **Lasso (L1)** | 12 | 2.8315 ± 0.1330 | 2.8724 | 2.0587 | 0.9208 | Full-rank |
+| **ElasticNet (L1 + L2)** | 12 | 2.8341 ± 0.1348 | 2.8724 | 2.0587 | 0.9208 | Full-rank |
+| **Exhaustive**（上限 `k <= 4`） | 4 | 2.9351 ± 0.1669 | 3.0514 | 2.1853 | 0.9107 | Full-rank |
+
+- **推薦模型**：**RFE（k = 10）**，排除 `Wall Area`（自動解除完全共線性）與 3 個 `Orientation` dummy，完整訓練集 OLS 固定組合 CV RMSE 為 `2.8178 ± 0.1376 kWh/m²`，保留測試集 RMSE `2.8638 kWh/m²`、MAE `2.0513 kWh/m²`、R² `0.9213`。
+
+### 3.5 計算上限與降秩處理紀錄
+- **Exhaustive Search 上限**：14 個編碼特徵共有 `16,383` 個理論非空子集合；依 `exhaustive_max_k_when_capped = 4` 僅窮舉 `k = 1..4` 共 **1,470 個不重複候選子集合**（跨 1 次完整訓練集 + 5 個外層 CV 折 × 5 個內層 CV 折共計 `44,100` 次 OLS 內部擬合），未以任何啟發式演算法暗中替代；網頁端停用任意手動子集合勾選（僅提供 30 組預計算模型）。
+- **降秩（Rank Deficiency）處理**：30 組匯出模型中有 4 組（`k = 11, 12, 13, 14` 同時包含 `Surface Area`、`Wall Area`、`Roof Area`）偵測為 `rank_deficient = true`，其 SE、t 值、p 值、95% CI、VIF 與共變異數矩陣全數安全匯出為 `null`（`pi_valid = false`），網站同步顯示黃色警告橫幅並明確區分點預測與有效統計推論。
+
+### 3.6 測試、瀏覽器驗證與共用程式微調
+- **`pytest -v`**：**9 / 9 全部通過（14.26s）**（`tests/test_energy_efficiency.py` 3 項 + `tests/test_pipeline.py` 6 項 Problem 1 迴歸測試）。
+- **Headless Chrome 多題目驗證**：**0 console error**；完整驗證 Problem 1 → Problem 2 → Problem 1 切換、Exhaustive `k` 滑桿上限 `4`、14 個手動勾選停用提示、Baseline 降秩警告與 `不可計算` 欄位、幾何恆等式違規提醒與重設功能，以及桌面（`1360×960`）與手機（`390×844`，`scrollWidth = 390`）零水平溢出。
+- **最小化共用程式調整（純設定檔驅動，無 Problem 2 寫死）**：
+  - `src/preprocessing.py`：支援類別選項可選填 `short_label`（未填時沿用原值，Problem 1 零影響）。
+  - `src/modeling.py`：強化通用降秩警告說明，明確區分點預測與統計推論。
+  - `src/export_web_data.py`：支援類別控制項可選填 `default_value`，以及透傳選用之 `input_constraints` 設定。
+  - `website/index.html`、`website/app.js`：新增通用設定檔驅動之輸入約束提醒（`linear_equality` 與 `zero_category_coupling`），不寫死特定資料集欄位。
+- **已知限制**：建築模擬資料由 12 種原型幾何組成，高度耦合且線性模型未包含交互作用項（如高次或非線性熱傳效應），因此線性迴歸殘差仍保留部分結構性誤差；互動滑桿任意調整單一幾何欄位時可能偏離實際可行建築。
+

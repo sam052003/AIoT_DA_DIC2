@@ -751,7 +751,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       $('pred-pi-note').textContent = `依訓練集 OLS 共變異數矩陣與殘差變異數（df = ${model.prediction_params.df_resid}）計算。`;
     } else {
       $('pred-interval').textContent = '不可計算';
-      $('pred-pi-note').textContent = '目前模型存在完全共線性或自由度不足，無法提供有效 95% 預測區間。';
+      $('pred-pi-note').textContent = '目前模型存在完全共線性（rank-deficient）或自由度不足：上方僅為點預測值，無法提供有效的 95% 預測區間與係數統計推論。';
     }
 
     const extrapolated = controls.numerical.filter((ctrl) => {
@@ -765,6 +765,35 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       warnEl.hidden = false;
     } else {
       warnEl.hidden = true;
+    }
+
+    const constraintEl = $('constraint-warning');
+    if (constraintEl) {
+      const violated = (controls.constraints || []).filter((rule) => {
+        if (rule.type === 'linear_equality') {
+          const lhs = Number(state.rawInputs[rule.lhs]);
+          const rhs = (rule.terms || []).reduce(
+            (sum, term) => sum + Number(term.coef) * Number(state.rawInputs[term.column]),
+            0
+          );
+          const tol = Number(rule.tolerance ?? 1e-6);
+          return Number.isFinite(lhs) && Number.isFinite(rhs) && Math.abs(lhs - rhs) > tol;
+        }
+        if (rule.type === 'zero_category_coupling') {
+          const numVal = Number(state.rawInputs[rule.numeric_column]);
+          const catVal = String(state.rawInputs[rule.categorical_column]);
+          const isZeroNum = Math.abs(numVal) < 1e-12;
+          const isZeroCat = catVal === String(rule.zero_category);
+          return isZeroNum !== isZeroCat;
+        }
+        return false;
+      });
+      if (violated.length > 0) {
+        constraintEl.textContent = violated.map((r) => r.message).join(' ');
+        constraintEl.hidden = false;
+      } else {
+        constraintEl.hidden = true;
+      }
     }
 
     $('pred-terms-list').innerHTML = result.terms
