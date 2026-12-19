@@ -3,9 +3,9 @@
 研究所 **AIoT Data Analytics（DIC2）** 課堂專題：以輕量級 **Static-First** 架構打造多元線性迴歸（Multiple Linear Regression）與特徵選擇互動式儀表板，並透過 **Antigravity Workspace Skill** 實際展示跨資料集分析管線與前端網站的直接重用。
 
 - **GitHub 儲存庫**：https://github.com/sam052003/AIoT_DA_DIC2
-- **預期公開展示網址（GitHub Pages）**：https://sam052003.github.io/AIoT_DA_DIC2/（**狀態：待 PR #5 合併並完成 GitHub Pages 部署後驗證**）
+- **公開展示網址（GitHub Pages Live Demo）**：https://sam052003.github.io/AIoT_DA_DIC2/（**已上線驗證通過**，驗證日期 `2026-12-20`，[Deployment Run #2](https://github.com/sam052003/AIoT_DA_DIC2/actions/runs/50515791968)）
 - **建議最終繳交主題**：**Problem 2 — Building Energy Efficiency（建築物能源效率與供暖負載預測）**（詳細繳交摘要見 [docs/submission.md](docs/submission.md)）
-- **目前進度**：`W4 — 部署設定與繳交準備中`（已完成 `.github/workflows/pages.yml`、`/AIoT_DA_DIC2/` 子路徑驗證、實機截圖與文件定稿，待合併後驗證線上公開網站）。
+- **目前進度**：`W0–W4 全部完成`（GitHub Pages 線上公開網站已通過雙題目桌面與手機實機瀏覽器驗證；作業繳交狀態維持待學生於課程平台正式提交）。
 
 ---
 
@@ -43,7 +43,7 @@
 #### 互動式即時預測介面（Problem 2：即時點預測、95% 預測區間與係數拆解）
 ![Interactive Prediction Interface](docs/screenshots/interactive-prediction.png)
 
-> 另有 390px 手機版響應式預覽截圖：[docs/screenshots/mobile-preview.png](docs/screenshots/mobile-preview.png)。待 PR #5 合併並完成 GitHub Pages 部署後，將再針對線上公開網址進行最終驗證。
+> 另有 390px 手機版響應式預覽截圖：[docs/screenshots/mobile-preview.png](docs/screenshots/mobile-preview.png)。上述功能皆已於 `2026-12-20` 直接針對線上公開網址 https://sam052003.github.io/AIoT_DA_DIC2/ 完成桌面與手機端實機瀏覽器驗證通過（HTTP 200、0 Console 錯誤、0 失敗網路請求）。
 
 ---
 
@@ -171,7 +171,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory website
 - [x] **W1 — Problem 1 Implementation**：實作 50 Startups 分析管線、互動網站與防洩漏自動化測試。
 - [x] **W2 — Skill Extraction**：萃取 `.agents/skills/interactive-ml/SKILL.md` 與設定檔範本，並驗證 Problem 1 逐位元重現。
 - [x] **W3 — Problem 2 Implementation**：於新會話自動探索並直接呼叫 `interactive-ml` Skill 完成 Building Energy Efficiency 分析與雙題目整合。
-- [ ] **W4 — Deployment & Submission**：進行中（已完成 `.github/workflows/pages.yml`、子路徑測試、實機截圖與 `docs/submission.md`，待 PR #5 合併並驗證 GitHub Pages 線上公開網址後結案）。
+- [x] **W4 — Deployment & Submission**：已完成 `.github/workflows/pages.yml` 自動部署（[Deployment Run #2](https://github.com/sam052003/AIoT_DA_DIC2/actions/runs/50515791968)）、實機截圖與 [docs/submission.md](docs/submission.md)，並於 `2026-12-20` 通過線上公開網址 https://sam052003.github.io/AIoT_DA_DIC2/ 之雙題目桌面與手機實機驗證。
 
 ---
 
