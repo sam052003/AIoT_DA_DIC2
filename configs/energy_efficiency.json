@@ -1,0 +1,150 @@
+{
+  "problem_id": "energy_efficiency",
+  "problem_number": "problem_02",
+  "title": "建築物能源效率與供暖負載預測",
+  "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+  "description": "根據 UCI Energy Efficiency（ENB2012）768 棟模擬住宅建築之幾何尺寸、高度、方位與開窗配置（8 個原始特徵，編碼後 14 個特徵），建立多元線性迴歸模型預測供暖負載 Heating Load (Y1)，並明確排除 Cooling Load (Y2) 不作為輸入特徵。",
+  "data_path": "data/energy_efficiency.csv",
+  "data_source_label": "UCI Machine Learning Repository #242 — Energy Efficiency (Tsanas & Xifara, 2012)",
+  "data_source_url": "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+  "target": {
+    "column": "Heating Load",
+    "label": "供暖負載 (Heating Load, Y1)",
+    "unit": "kWh/m²"
+  },
+  "exclude_columns": [
+    "Cooling Load"
+  ],
+  "numerical_features": [
+    {
+      "column": "Relative Compactness",
+      "label": "相對緊湊度 (Relative Compactness, X1)",
+      "short_label": "相對緊湊度",
+      "unit": "",
+      "slider_min": 0.62,
+      "slider_max": 0.98,
+      "step": 0.01,
+      "default_value": 0.79
+    },
+    {
+      "column": "Surface Area",
+      "label": "建築表面積 (Surface Area, X2)",
+      "short_label": "表面積",
+      "unit": "m²",
+      "slider_min": 514.5,
+      "slider_max": 808.5,
+      "step": 0.5,
+      "default_value": 637.0
+    },
+    {
+      "column": "Wall Area",
+      "label": "牆面面積 (Wall Area, X3)",
+      "short_label": "牆面面積",
+      "unit": "m²",
+      "slider_min": 245.0,
+      "slider_max": 416.5,
+      "step": 0.5,
+      "default_value": 343.0
+    },
+    {
+      "column": "Roof Area",
+      "label": "屋頂面積 (Roof Area, X4)",
+      "short_label": "屋頂面積",
+      "unit": "m²",
+      "slider_min": 110.25,
+      "slider_max": 220.5,
+      "step": 0.25,
+      "default_value": 147.0
+    },
+    {
+      "column": "Overall Height",
+      "label": "建築總高度 (Overall Height, X5)",
+      "short_label": "總高度",
+      "unit": "m",
+      "slider_min": 3.5,
+      "slider_max": 7.0,
+      "step": 0.5,
+      "default_value": 7.0
+    },
+    {
+      "column": "Glazing Area",
+      "label": "開窗面積比 (Glazing Area, X7)",
+      "short_label": "開窗面積比",
+      "unit": "比例",
+      "slider_min": 0.0,
+      "slider_max": 0.4,
+      "step": 0.05,
+      "default_value": 0.25
+    }
+  ],
+  "categorical_features": [
+    {
+      "column": "Orientation",
+      "label": "建築朝向 (Orientation, X6)",
+      "short_label": "朝向",
+      "reference_category": "2",
+      "default_value": "2",
+      "categories": [
+        { "value": "2", "label": "2 — 北向 North（基準類別）", "short_label": "朝向：北向 (2)" },
+        { "value": "3", "label": "3 — 東向 East", "short_label": "朝向：東向 (3)" },
+        { "value": "4", "label": "4 — 南向 South", "short_label": "朝向：南向 (4)" },
+        { "value": "5", "label": "5 — 西向 West", "short_label": "朝向：西向 (5)" }
+      ]
+    },
+    {
+      "column": "Glazing Area Distribution",
+      "label": "開窗面積分布 (Glazing Area Distribution, X8)",
+      "short_label": "開窗分布",
+      "reference_category": "0",
+      "default_value": "1",
+      "categories": [
+        { "value": "0", "label": "0 — 無開窗 No Glazing（基準類別）", "short_label": "開窗：無開窗 (0)" },
+        { "value": "1", "label": "1 — 均勻分布 Uniform", "short_label": "開窗：均勻 (1)" },
+        { "value": "2", "label": "2 — 偏北 North", "short_label": "開窗：偏北 (2)" },
+        { "value": "3", "label": "3 — 偏東 East", "short_label": "開窗：偏東 (3)" },
+        { "value": "4", "label": "4 — 偏南 South", "short_label": "開窗：偏南 (4)" },
+        { "value": "5", "label": "5 — 偏西 West", "short_label": "開窗：偏西 (5)" }
+      ]
+    }
+  ],
+  "input_constraints": [
+    {
+      "type": "linear_equality",
+      "lhs": "Surface Area",
+      "terms": [
+        { "column": "Wall Area", "coef": 1.0 },
+        { "column": "Roof Area", "coef": 2.0 }
+      ],
+      "tolerance": 1.0,
+      "message": "幾何一致性提醒：此資料集所有模擬建築皆滿足 Surface Area = Wall Area + 2 × Roof Area；目前輸入組合違反此幾何恆等式，未必對應實際可行建築，預測值僅供數值參考。"
+    },
+    {
+      "type": "zero_category_coupling",
+      "numeric_column": "Glazing Area",
+      "categorical_column": "Glazing Area Distribution",
+      "zero_category": "0",
+      "message": "開窗設定提醒：資料集中 Glazing Area = 0 僅對應 Glazing Area Distribution = 0（無開窗），且開窗比例大於 0 時對應分布 1–5；目前輸入組合超出原始資料的合理配置。"
+    }
+  ],
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5
+  },
+  "feature_selection": {
+    "exhaustive_full_feature_limit": 10,
+    "exhaustive_max_k_when_capped": 4,
+    "manual_subset_feature_limit": 8
+  },
+  "output": {
+    "results_dir": "results/problem_02",
+    "web_data_path": "website/data/energy_efficiency.json",
+    "registry_path": "website/data/registry.json"
+  },
+  "limitations": [
+    "本題排除 Cooling Load (Y2) 作為輸入特徵，僅以 8 個建築設計特徵（編碼後 14 個特徵）預測 Heating Load (Y1)。",
+    "實測全部 768 筆資料均精確滿足幾何恆等式 Surface Area = Wall Area + 2 × Roof Area（最大誤差 0.0）；同時包含三者之模型為降秩（rank-deficient），個別係數不具唯一可辨識性，其 p 值、VIF、95% CI 與 95% 預測區間皆標示為不可計算（null）。",
+    "編碼後共 14 個特徵（理論非空子集合 16,383 組），依計算上限設定 Exhaustive Feature Selection 僅窮舉至 k = 1..4（共 1,470 個不重複候選子集合），未以其他啟發式演算法暗中替代，且網頁端停用任意手動子集合勾選以避免偽造未計算組合。",
+    "建築模擬資料的幾何特徵呈離散且高度耦合的結構（12 種原型建築體積固定），互動滑桿之任意數值組合未必代表物理上可行的建築設計。"
+  ]
+}

@@ -186,7 +186,7 @@ def fit_ols_subset(
         "rank_deficient": rank_deficient,
         "matrix_rank": matrix_rank,
         "diagnostics_note": (
-            "偵測到設計矩陣存在完全共線性（rank-deficient），因此 p 值、VIF 與 95% 預測區間標示為不可計算。"
+            "偵測到設計矩陣存在完全共線性（rank-deficient），個別迴歸係數不具唯一可辨識之物理效果，因此標準誤、t 值、p 值、95% 信賴區間、VIF 與 95% 預測區間皆標示為不可計算（null）。此模型仍可產生最小平方法點預測值，但不代表有效的統計推論。"
             if rank_deficient
             else None
         ),

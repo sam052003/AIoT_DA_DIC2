@@ -58,18 +58,23 @@ def _build_input_controls(prepared: PreparedDataset) -> dict[str, Any]:
         else:
             options = [{"value": val, "label": val} for val in observed]
         ref = str(cat.get("reference_category", options[0]["value"]))
+        default_val = str(cat.get("default_value", ref))
         cat_controls.append(
             {
                 "column": col,
                 "label": cat["label"],
                 "short_label": cat.get("short_label", col),
                 "reference_category": ref,
-                "default_value": ref,
+                "default_value": default_val,
                 "options": options,
             }
         )
 
-    return {"numerical": num_controls, "categorical": cat_controls}
+    controls: dict[str, Any] = {"numerical": num_controls, "categorical": cat_controls}
+    constraints = prepared.config.get("input_constraints")
+    if constraints:
+        controls["constraints"] = constraints
+    return controls
 
 
 def build_web_payload(

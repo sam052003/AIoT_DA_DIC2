@@ -1,0 +1,5125 @@
+{
+  "meta": {
+    "problem_id": "energy_efficiency",
+    "problem_number": "problem_02",
+    "title": "建築物能源效率與供暖負載預測",
+    "subtitle": "Multiple Linear Regression 與六種特徵選擇方法比較",
+    "description": "根據 UCI Energy Efficiency（ENB2012）768 棟模擬住宅建築之幾何尺寸、高度、方位與開窗配置（8 個原始特徵，編碼後 14 個特徵），建立多元線性迴歸模型預測供暖負載 Heating Load (Y1)，並明確排除 Cooling Load (Y2) 不作為輸入特徵。",
+    "data_source_label": "UCI Machine Learning Repository #242 — Energy Efficiency (Tsanas & Xifara, 2012)",
+    "data_source_url": "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+    "target": {
+      "column": "Heating Load",
+      "label": "供暖負載 (Heating Load, Y1)",
+      "unit": "kWh/m²"
+    },
+    "n_total": 768,
+    "n_train": 614,
+    "n_test": 154,
+    "n_raw_features": 8,
+    "n_encoded_features": 14,
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5,
+    "limitations": [
+      "本題排除 Cooling Load (Y2) 作為輸入特徵，僅以 8 個建築設計特徵（編碼後 14 個特徵）預測 Heating Load (Y1)。",
+      "實測全部 768 筆資料均精確滿足幾何恆等式 Surface Area = Wall Area + 2 × Roof Area（最大誤差 0.0）；同時包含三者之模型為降秩（rank-deficient），個別係數不具唯一可辨識性，其 p 值、VIF、95% CI 與 95% 預測區間皆標示為不可計算（null）。",
+      "編碼後共 14 個特徵（理論非空子集合 16,383 組），依計算上限設定 Exhaustive Feature Selection 僅窮舉至 k = 1..4（共 1,470 個不重複候選子集合），未以其他啟發式演算法暗中替代，且網頁端停用任意手動子集合勾選以避免偽造未計算組合。",
+      "建築模擬資料的幾何特徵呈離散且高度耦合的結構（12 種原型建築體積固定），互動滑桿之任意數值組合未必代表物理上可行的建築設計。"
+    ]
+  },
+  "capabilities": {
+    "manual_subset_supported": false,
+    "n_exported_models": 30,
+    "total_possible_subsets": 16383,
+    "exhaustive_meta": {
+      "capped": true,
+      "evaluated_ks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "max_k_evaluated": 4,
+      "subsets_evaluated": 1470,
+      "total_possible_subsets": 16383,
+      "note": "因編碼後特徵數為 14（總子集合數 16,383），依設定檔上限僅窮舉至 k = 4（共評估 1,470 組），未以其他演算法暗中替代。"
+    }
+  },
+  "recommended": {
+    "method_id": "rfe",
+    "method_name": "RFE (Recursive Feature Elimination)",
+    "subset_key": "0-1-3-4-5-9-10-11-12-13",
+    "n_features": 10,
+    "selected_features": [
+      "Relative Compactness",
+      "Surface Area",
+      "Roof Area",
+      "Overall Height",
+      "Glazing Area",
+      "Glazing Area Distribution_1",
+      "Glazing Area Distribution_2",
+      "Glazing Area Distribution_3",
+      "Glazing Area Distribution_4",
+      "Glazing Area Distribution_5"
+    ],
+    "outer_cv_rmse_mean": 2.8177720958580066,
+    "outer_cv_rmse_std": 0.13757157723080507,
+    "outer_cv_r2_mean": 0.9202528575678256,
+    "test_rmse": 2.8638282248975426,
+    "test_mae": 2.051331017873084,
+    "test_r2": 0.921315144126203,
+    "selection_criterion": "訓練集外層 5-fold CV RMSE 最低（平手時優先選擇特徵數較少之精簡模型）"
+  },
+  "recommended_model": {
+    "subset_key": "0-1-3-4-5-9-10-11-12-13",
+    "indices": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "n_features": 10,
+    "features": [
+      "Relative Compactness",
+      "Surface Area",
+      "Roof Area",
+      "Overall Height",
+      "Glazing Area",
+      "Glazing Area Distribution_1",
+      "Glazing Area Distribution_2",
+      "Glazing Area Distribution_3",
+      "Glazing Area Distribution_4",
+      "Glazing Area Distribution_5"
+    ],
+    "feature_labels": [
+      "相對緊湊度",
+      "表面積",
+      "屋頂面積",
+      "總高度",
+      "開窗面積比",
+      "開窗：均勻 (1)",
+      "開窗：偏北 (2)",
+      "開窗：偏東 (3)",
+      "開窗：偏南 (4)",
+      "開窗：偏西 (5)"
+    ],
+    "rank_deficient": false,
+    "matrix_rank": 11,
+    "diagnostics_note": null,
+    "equation": "Heating Load = 77.8294 - 62.3927 × Relative Compactness - 0.0234 × Surface Area - 0.1230 × Roof Area + 4.1372 × Overall Height + 17.2172 × Glazing Area + 4.1115 × Glazing Area Distribution_1 + 4.2273 × Glazing Area Distribution_2 + 4.1064 × Glazing Area Distribution_3 + 3.7553 × Glazing Area Distribution_4 + 4.0557 × Glazing Area Distribution_5",
+    "metrics": {
+      "fixed_cv_rmse": 2.81777209585799,
+      "fixed_cv_rmse_std": 0.13757157723077929,
+      "fixed_cv_r2": 0.9202528575678267,
+      "train_rmse": 2.7677640814740463,
+      "train_r2": 0.924096105308728,
+      "adjusted_r2": 0.922837334252488,
+      "test_rmse": 2.8638282248975426,
+      "test_mae": 2.051331017873084,
+      "test_r2": 0.921315144126203
+    },
+    "coefficients": [
+      {
+        "name": "const",
+        "label": "截距項 (Intercept)",
+        "short_label": "Intercept",
+        "coef": 77.8293633742112,
+        "se": 20.25868225700054,
+        "t_stat": 3.8417781762343735,
+        "p_value": 0.00013508583412397406,
+        "ci_lower": 38.043218300842426,
+        "ci_upper": 117.61550844757997,
+        "vif": null
+      },
+      {
+        "name": "Relative Compactness",
+        "label": "相對緊湊度 (Relative Compactness, X1)",
+        "short_label": "相對緊湊度",
+        "coef": -62.392652591541435,
+        "se": 10.9670649370254,
+        "t_stat": -5.689093020768071,
+        "p_value": 1.9933407979116467e-08,
+        "ci_lower": -83.93093583613741,
+        "ci_upper": -40.85436934694546,
+        "vif": 105.05294860276902
+      },
+      {
+        "name": "Surface Area",
+        "label": "建築表面積 (Surface Area, X2)",
+        "short_label": "表面積",
+        "coef": -0.023400251209419465,
+        "se": 0.013563410788951031,
+        "t_stat": -1.7252482855183948,
+        "p_value": 0.08499509336466601,
+        "ci_lower": -0.05003751332218229,
+        "ci_upper": 0.0032370109033433604,
+        "vif": 112.36839664360413
+      },
+      {
+        "name": "Roof Area",
+        "label": "屋頂面積 (Roof Area, X4)",
+        "short_label": "屋頂面積",
+        "coef": -0.12297748817009506,
+        "se": 0.014216969674850954,
+        "t_stat": -8.650049270881933,
+        "p_value": 4.6620086743472275e-17,
+        "ci_lower": -0.15089827841753792,
+        "ci_upper": -0.09505669792265219,
+        "vif": 32.10868748785777
+      },
+      {
+        "name": "Overall Height",
+        "label": "建築總高度 (Overall Height, X5)",
+        "short_label": "總高度",
+        "coef": 4.1371809141041105,
+        "se": 0.36035463416830693,
+        "t_stat": 11.480859469596282,
+        "p_value": 9.893636388349451e-28,
+        "ci_lower": 3.4294783315273643,
+        "ci_upper": 4.844883496680857,
+        "vif": 31.29538368946191
+      },
+      {
+        "name": "Glazing Area",
+        "label": "開窗面積比 (Glazing Area, X7)",
+        "short_label": "開窗面積比",
+        "coef": 17.217242577499952,
+        "se": 0.9519637278539358,
+        "t_stat": 18.086027937549396,
+        "p_value": 9.78525321558153e-59,
+        "ci_lower": 15.347675421033314,
+        "ci_upper": 19.08680973396659,
+        "vif": 1.281703083215776
+      },
+      {
+        "name": "Glazing Area Distribution_1",
+        "label": "開窗分布: 1 — 均勻分布 Uniform",
+        "short_label": "開窗：均勻 (1)",
+        "coef": 4.111518530073133,
+        "se": 0.5706424946344266,
+        "t_stat": 7.205068968281296,
+        "p_value": 1.7393597870224872e-12,
+        "ci_lower": 2.9908303832066734,
+        "ci_upper": 5.232206676939593,
+        "vif": 3.875480060096434
+      },
+      {
+        "name": "Glazing Area Distribution_2",
+        "label": "開窗分布: 2 — 偏北 North",
+        "short_label": "開窗：偏北 (2)",
+        "coef": 4.227259135077099,
+        "se": 0.5636109985335486,
+        "t_stat": 7.500313418432118,
+        "p_value": 2.2897402961980683e-13,
+        "ci_lower": 3.120380184702464,
+        "ci_upper": 5.334138085451734,
+        "vif": 3.8060959887844636
+      },
+      {
+        "name": "Glazing Area Distribution_3",
+        "label": "開窗分布: 3 — 偏東 East",
+        "short_label": "開窗：偏東 (3)",
+        "coef": 4.106370187583734,
+        "se": 0.560271768599801,
+        "t_stat": 7.329247014972999,
+        "p_value": 7.472543585458539e-13,
+        "ci_lower": 3.0060491704888666,
+        "ci_upper": 5.206691204678602,
+        "vif": 3.88533173836507
+      },
+      {
+        "name": "Glazing Area Distribution_4",
+        "label": "開窗分布: 4 — 偏南 South",
+        "short_label": "開窗：偏南 (4)",
+        "coef": 3.7553304478496035,
+        "se": 0.5731259605323601,
+        "t_stat": 6.5523649362548255,
+        "p_value": 1.2155944393655282e-10,
+        "ci_lower": 2.6297650077196195,
+        "ci_upper": 4.880895887979587,
+        "vif": 3.8022950592469993
+      },
+      {
+        "name": "Glazing Area Distribution_5",
+        "label": "開窗分布: 5 — 偏西 West",
+        "short_label": "開窗：偏西 (5)",
+        "coef": 4.055668470377148,
+        "se": 0.5637001184379768,
+        "t_stat": 7.194727014809715,
+        "p_value": 1.8651765650895846e-12,
+        "ci_lower": 2.9486144968987626,
+        "ci_upper": 5.162722443855532,
+        "vif": 3.8072997471541004
+      }
+    ],
+    "test_points": [
+      {
+        "row_id": 669,
+        "actual": 16.47,
+        "predicted": 18.58367994108201,
+        "residual": -2.1136799410820117
+      },
+      {
+        "row_id": 325,
+        "actual": 13.17,
+        "predicted": 14.657148102546316,
+        "residual": -1.4871481025463158
+      },
+      {
+        "row_id": 625,
+        "actual": 32.82,
+        "predicted": 31.04040013381379,
+        "residual": 1.77959986618621
+      },
+      {
+        "row_id": 691,
+        "actual": 41.32,
+        "predicted": 35.15801092306765,
+        "residual": 6.16198907693235
+      },
+      {
+        "row_id": 474,
+        "actual": 16.69,
+        "predicted": 14.975506917522837,
+        "residual": 1.7144930824771638
+      },
+      {
+        "row_id": 205,
+        "actual": 23.8,
+        "predicted": 28.694364726702197,
+        "residual": -4.894364726702197
+      },
+      {
+        "row_id": 98,
+        "actual": 24.31,
+        "predicted": 25.996116308057164,
+        "residual": -1.6861163080571657
+      },
+      {
+        "row_id": 337,
+        "actual": 28.67,
+        "predicted": 28.578702694682157,
+        "residual": 0.09129730531784475
+      },
+      {
+        "row_id": 569,
+        "actual": 19.52,
+        "predicted": 17.91428138637136,
+        "residual": 1.605718613628639
+      },
+      {
+        "row_id": 149,
+        "actual": 28.07,
+        "predicted": 28.213553028541895,
+        "residual": -0.1435530285418949
+      },
+      {
+        "row_id": 668,
+        "actual": 18.46,
+        "predicted": 17.909133043881962,
+        "residual": 0.550866956118039
+      },
+      {
+        "row_id": 213,
+        "actual": 33.08,
+        "predicted": 34.304260033100455,
+        "residual": -1.2242600331004567
+      },
+      {
+        "row_id": 200,
+        "actual": 29.79,
+        "predicted": 27.86251328880776,
+        "residual": 1.9274867111922376
+      },
+      {
+        "row_id": 266,
+        "actual": 10.37,
+        "predicted": 8.747217912794353,
+        "residual": 1.6227820872056462
+      },
+      {
+        "row_id": 761,
+        "actual": 17.69,
+        "predicted": 17.858431326675372,
+        "residual": -0.1684313266753712
+      },
+      {
+        "row_id": 357,
+        "actual": 36.95,
+        "predicted": 37.35877510695295,
+        "residual": -0.4087751069529446
+      },
+      {
+        "row_id": 502,
+        "actual": 36.64,
+        "predicted": 37.187184442253,
+        "residual": -0.5471844422529983
+      },
+      {
+        "row_id": 458,
+        "actual": 12.3,
+        "predicted": 11.029466276891801,
+        "residual": 1.2705337231081995
+      },
+      {
+        "row_id": 605,
+        "actual": 14.7,
+        "predicted": 15.38245477385976,
+        "residual": -0.6824547738597602
+      },
+      {
+        "row_id": 214,
+        "actual": 32.38,
+        "predicted": 34.304260033100455,
+        "residual": -1.9242600331004525
+      },
+      {
+        "row_id": 637,
+        "actual": 28.67,
+        "predicted": 34.210577239686316,
+        "residual": -5.540577239686314
+      },
+      {
+        "row_id": 545,
+        "actual": 41.4,
+        "predicted": 35.514199005291175,
+        "residual": 5.8858009947088235
+      },
+      {
+        "row_id": 87,
+        "actual": 11.7,
+        "predicted": 12.074561715921323,
+        "residual": -0.3745617159213239
+      },
+      {
+        "row_id": 209,
+        "actual": 36.86,
+        "predicted": 29.992838149817658,
+        "residual": 6.867161850182342
+      },
+      {
+        "row_id": 282,
+        "actual": 15.37,
+        "predicted": 12.69325855342539,
+        "residual": 2.67674144657461
+      },
+      {
+        "row_id": 210,
+        "actual": 35.89,
+        "predicted": 29.992838149817658,
+        "residual": 5.897161850182343
+      },
+      {
+        "row_id": 582,
+        "actual": 36.57,
+        "predicted": 33.49961474928525,
+        "residual": 3.07038525071475
+      },
+      {
+        "row_id": 640,
+        "actual": 28.91,
+        "predicted": 34.210577239686316,
+        "residual": -5.300577239686316
+      },
+      {
+        "row_id": 329,
+        "actual": 17.5,
+        "predicted": 15.331694999746368,
+        "residual": 2.168305000253632
+      },
+      {
+        "row_id": 432,
+        "actual": 13.99,
+        "predicted": 16.001093554457018,
+        "residual": -2.011093554457018
+      },
+      {
+        "row_id": 121,
+        "actual": 10.42,
+        "predicted": 8.918808577494303,
+        "residual": 1.5011914225056966
+      },
+      {
+        "row_id": 364,
+        "actual": 12.3,
+        "predicted": 11.501394964119296,
+        "residual": 0.7986050358807049
+      },
+      {
+        "row_id": 426,
+        "actual": 16.93,
+        "predicted": 15.32654665725697,
+        "residual": 1.6034533427430304
+      },
+      {
+        "row_id": 301,
+        "actual": 26.84,
+        "predicted": 31.633139195550726,
+        "residual": -4.793139195550726
+      },
+      {
+        "row_id": 68,
+        "actual": 35.94,
+        "predicted": 30.34902623204119,
+        "residual": 5.590973767958808
+      },
+      {
+        "row_id": 339,
+        "actual": 28.18,
+        "predicted": 28.578702694682157,
+        "residual": -0.39870269468215724
+      },
+      {
+        "row_id": 580,
+        "actual": 32.72,
+        "predicted": 31.161289081307153,
+        "residual": 1.5587109186928458
+      },
+      {
+        "row_id": 67,
+        "actual": 36.9,
+        "predicted": 30.34902623204119,
+        "residual": 6.5509737679588085
+      },
+      {
+        "row_id": 583,
+        "actual": 36.06,
+        "predicted": 33.49961474928525,
+        "residual": 2.560385250714752
+      },
+      {
+        "row_id": 79,
+        "actual": 10.7,
+        "predicted": 10.10154139560581,
+        "residual": 0.5984586043941889
+      },
+      {
+        "row_id": 483,
+        "actual": 28.15,
+        "predicted": 28.40711202998221,
+        "residual": -0.25711202998220983
+      },
+      {
+        "row_id": 457,
+        "actual": 12.32,
+        "predicted": 11.029466276891801,
+        "residual": 1.290533723108199
+      },
+      {
+        "row_id": 31,
+        "actual": 6.366,
+        "predicted": 4.268298607782681,
+        "residual": 2.097701392217319
+      },
+      {
+        "row_id": 636,
+        "actual": 31.84,
+        "predicted": 32.28817729065543,
+        "residual": -0.4481772906554333
+      },
+      {
+        "row_id": 34,
+        "actual": 6.79,
+        "predicted": 4.942845504982733,
+        "residual": 1.847154495017267
+      },
+      {
+        "row_id": 32,
+        "actual": 6.4,
+        "predicted": 4.268298607782681,
+        "residual": 2.1317013922173196
+      },
+      {
+        "row_id": 40,
+        "actual": 7.1,
+        "predicted": 6.2413189280981936,
+        "residual": 0.8586810719018061
+      },
+      {
+        "row_id": 78,
+        "actual": 10.8,
+        "predicted": 10.10154139560581,
+        "residual": 0.6984586043941903
+      },
+      {
+        "row_id": 300,
+        "actual": 28.66,
+        "predicted": 29.710739246519843,
+        "residual": -1.0507392465198429
+      },
+      {
+        "row_id": 488,
+        "actual": 32.46,
+        "predicted": 30.745437697960305,
+        "residual": 1.7145623020396954
+      },
+      {
+        "row_id": 630,
+        "actual": 34.95,
+        "predicted": 33.37872580179188,
+        "residual": 1.5712741982081226
+      },
+      {
+        "row_id": 517,
+        "actual": 12.93,
+        "predicted": 14.60129804285033,
+        "residual": -1.6712980428503297
+      },
+      {
+        "row_id": 376,
+        "actual": 13.0,
+        "predicted": 14.77288870755028,
+        "residual": -1.7728887075502797
+      },
+      {
+        "row_id": 452,
+        "actual": 40.12,
+        "predicted": 32.575424536442654,
+        "residual": 7.544575463557344
+      },
+      {
+        "row_id": 512,
+        "actual": 12.27,
+        "predicted": 12.628277722534817,
+        "residual": -0.35827772253481704
+      },
+      {
+        "row_id": 235,
+        "actual": 15.32,
+        "predicted": 12.392920530897845,
+        "residual": 2.9270794691021553
+      },
+      {
+        "row_id": 362,
+        "actual": 12.45,
+        "predicted": 11.501394964119296,
+        "residual": 0.9486050358807034
+      },
+      {
+        "row_id": 495,
+        "actual": 24.6,
+        "predicted": 31.57728913585474,
+        "residual": -6.97728913585474
+      },
+      {
+        "row_id": 693,
+        "actual": 40.68,
+        "predicted": 39.46943280635044,
+        "residual": 1.2105671936495597
+      },
+      {
+        "row_id": 405,
+        "actual": 35.99,
+        "predicted": 37.237886159459585,
+        "residual": -1.2478861594595827
+      },
+      {
+        "row_id": 755,
+        "actual": 14.37,
+        "predicted": 15.885411006359861,
+        "residual": -1.5154110063598623
+      },
+      {
+        "row_id": 765,
+        "actual": 16.54,
+        "predicted": 18.532978223875425,
+        "residual": -1.9929782238754257
+      },
+      {
+        "row_id": 520,
+        "actual": 13.02,
+        "predicted": 14.60129804285033,
+        "residual": -1.5812980428503298
+      },
+      {
+        "row_id": 255,
+        "actual": 22.89,
+        "predicted": 28.994702749229745,
+        "residual": -6.1047027492297445
+      },
+      {
+        "row_id": 484,
+        "actual": 28.61,
+        "predicted": 28.40711202998221,
+        "residual": 0.20288797001779102
+      },
+      {
+        "row_id": 212,
+        "actual": 37.1,
+        "predicted": 29.992838149817658,
+        "residual": 7.107161850182344
+      },
+      {
+        "row_id": 211,
+        "actual": 35.45,
+        "predicted": 29.992838149817658,
+        "residual": 5.457161850182345
+      },
+      {
+        "row_id": 85,
+        "actual": 11.68,
+        "predicted": 12.074561715921323,
+        "residual": -0.3945617159213235
+      },
+      {
+        "row_id": 240,
+        "actual": 13.0,
+        "predicted": 13.067467428097894,
+        "residual": -0.06746742809789374
+      },
+      {
+        "row_id": 410,
+        "actual": 12.03,
+        "predicted": 11.380506016625933,
+        "residual": 0.6494939833740663
+      },
+      {
+        "row_id": 55,
+        "actual": 29.14,
+        "predicted": 28.218701371031294,
+        "residual": 0.9212986289687066
+      },
+      {
+        "row_id": 721,
+        "actual": 32.84,
+        "predicted": 30.989698416607204,
+        "residual": 1.850301583392799
+      },
+      {
+        "row_id": 513,
+        "actual": 12.47,
+        "predicted": 13.302824619734869,
+        "residual": -0.8328246197348683
+      },
+      {
+        "row_id": 110,
+        "actual": 24.23,
+        "predicted": 29.166293413929694,
+        "residual": -4.936293413929693
+      },
+      {
+        "row_id": 588,
+        "actual": 31.64,
+        "predicted": 32.4090662381488,
+        "residual": -0.7690662381488025
+      },
+      {
+        "row_id": 363,
+        "actual": 12.16,
+        "predicted": 11.501394964119296,
+        "residual": 0.6586050358807043
+      },
+      {
+        "row_id": 735,
+        "actual": 29.06,
+        "predicted": 34.15987552247973,
+        "residual": -5.099875522479731
+      },
+      {
+        "row_id": 397,
+        "actual": 24.7,
+        "predicted": 31.627990853061327,
+        "residual": -6.927990853061328
+      },
+      {
+        "row_id": 529,
+        "actual": 32.26,
+        "predicted": 31.04554847630319,
+        "residual": 1.214451523696809
+      },
+      {
+        "row_id": 11,
+        "actual": 19.34,
+        "predicted": 21.29491007207172,
+        "residual": -1.9549100720717192
+      },
+      {
+        "row_id": 193,
+        "actual": 24.38,
+        "predicted": 25.52418762082967,
+        "residual": -1.1441876208296726
+      },
+      {
+        "row_id": 449,
+        "actual": 40.0,
+        "predicted": 32.575424536442654,
+        "residual": 7.424575463557346
+      },
+      {
+        "row_id": 175,
+        "actual": 10.68,
+        "predicted": 10.096393053116412,
+        "residual": 0.583606946883588
+      },
+      {
+        "row_id": 429,
+        "actual": 13.91,
+        "predicted": 16.001093554457018,
+        "residual": -2.091093554457018
+      },
+      {
+        "row_id": 182,
+        "actual": 11.6,
+        "predicted": 12.069413373431924,
+        "residual": -0.4694133734319248
+      },
+      {
+        "row_id": 749,
+        "actual": 12.43,
+        "predicted": 15.21086410915981,
+        "residual": -2.7808641091598094
+      },
+      {
+        "row_id": 156,
+        "actual": 26.46,
+        "predicted": 27.123004517405448,
+        "residual": -0.6630045174054473
+      },
+      {
+        "row_id": 310,
+        "actual": 36.13,
+        "predicted": 37.24303450194898,
+        "residual": -1.113034501948981
+      },
+      {
+        "row_id": 66,
+        "actual": 37.12,
+        "predicted": 30.34902623204119,
+        "residual": 6.770973767958807
+      },
+      {
+        "row_id": 332,
+        "actual": 17.37,
+        "predicted": 15.331694999746368,
+        "residual": 2.038305000253633
+      },
+      {
+        "row_id": 138,
+        "actual": 15.18,
+        "predicted": 12.86484921812534,
+        "residual": 2.31515078187466
+      },
+      {
+        "row_id": 351,
+        "actual": 25.38,
+        "predicted": 31.74887980055469,
+        "residual": -6.368879800554691
+      },
+      {
+        "row_id": 82,
+        "actual": 11.13,
+        "predicted": 10.776088292805863,
+        "residual": 0.353911707194138
+      },
+      {
+        "row_id": 469,
+        "actual": 12.95,
+        "predicted": 14.300960020322785,
+        "residual": -1.3509600203227858
+      },
+      {
+        "row_id": 406,
+        "actual": 36.59,
+        "predicted": 37.237886159459585,
+        "residual": -0.6478861594595813
+      },
+      {
+        "row_id": 471,
+        "actual": 12.86,
+        "predicted": 14.300960020322785,
+        "residual": -1.4409600203227857
+      },
+      {
+        "row_id": 251,
+        "actual": 25.36,
+        "predicted": 27.072302800198862,
+        "residual": -1.712302800198863
+      },
+      {
+        "row_id": 491,
+        "actual": 28.31,
+        "predicted": 29.65488918682386,
+        "residual": -1.3448891868238597
+      },
+      {
+        "row_id": 221,
+        "actual": 10.66,
+        "predicted": 9.74535331338228,
+        "residual": 0.9146466866177203
+      },
+      {
+        "row_id": 77,
+        "actual": 10.71,
+        "predicted": 10.10154139560581,
+        "residual": 0.6084586043941904
+      },
+      {
+        "row_id": 549,
+        "actual": 40.78,
+        "predicted": 39.82562088857397,
+        "residual": 0.9543791114260287
+      },
+      {
+        "row_id": 291,
+        "actual": 28.37,
+        "predicted": 28.462962089678193,
+        "residual": -0.09296208967819197
+      },
+      {
+        "row_id": 73,
+        "actual": 10.36,
+        "predicted": 8.80306797249034,
+        "residual": 1.55693202750966
+      },
+      {
+        "row_id": 245,
+        "actual": 29.83,
+        "predicted": 28.16285131133531,
+        "residual": 1.667148688664689
+      },
+      {
+        "row_id": 395,
+        "actual": 29.43,
+        "predicted": 29.705590904030444,
+        "residual": -0.2755909040304445
+      },
+      {
+        "row_id": 621,
+        "actual": 16.76,
+        "predicted": 18.704568888575373,
+        "residual": -1.9445688885753718
+      },
+      {
+        "row_id": 64,
+        "actual": 22.58,
+        "predicted": 29.05055280892573,
+        "residual": -6.470552808925731
+      },
+      {
+        "row_id": 717,
+        "actual": 16.44,
+        "predicted": 18.232640201347877,
+        "residual": -1.7926402013478757
+      },
+      {
+        "row_id": 660,
+        "actual": 14.08,
+        "predicted": 15.936112723566449,
+        "residual": -1.856112723566449
+      },
+      {
+        "row_id": 315,
+        "actual": 12.41,
+        "predicted": 11.385654359115332,
+        "residual": 1.0243456408846683
+      },
+      {
+        "row_id": 119,
+        "actual": 33.12,
+        "predicted": 34.77618872032795,
+        "residual": -1.656188720327954
+      },
+      {
+        "row_id": 729,
+        "actual": 32.31,
+        "predicted": 32.23747557344885,
+        "residual": 0.07252442655115487
+      },
+      {
+        "row_id": 50,
+        "actual": 24.63,
+        "predicted": 25.8803757030532,
+        "residual": -1.2503757030532014
+      },
+      {
+        "row_id": 663,
+        "actual": 14.72,
+        "predicted": 17.23458614668191,
+        "residual": -2.514586146681909
+      },
+      {
+        "row_id": 412,
+        "actual": 11.69,
+        "predicted": 11.380506016625933,
+        "residual": 0.3094939833740664
+      },
+      {
+        "row_id": 606,
+        "actual": 14.66,
+        "predicted": 15.38245477385976,
+        "residual": -0.7224547738597593
+      },
+      {
+        "row_id": 228,
+        "actual": 11.2,
+        "predicted": 10.419900210582332,
+        "residual": 0.7800997894176671
+      },
+      {
+        "row_id": 169,
+        "actual": 10.39,
+        "predicted": 8.79791963000094,
+        "residual": 1.59208036999906
+      },
+      {
+        "row_id": 514,
+        "actual": 12.12,
+        "predicted": 13.302824619734869,
+        "residual": -1.1828246197348697
+      },
+      {
+        "row_id": 8,
+        "actual": 19.68,
+        "predicted": 22.385458583208166,
+        "residual": -2.7054585832081663
+      },
+      {
+        "row_id": 197,
+        "actual": 29.06,
+        "predicted": 27.86251328880776,
+        "residual": 1.1974867111922372
+      },
+      {
+        "row_id": 276,
+        "actual": 11.16,
+        "predicted": 10.720238233109876,
+        "residual": 0.4397617668901237
+      },
+      {
+        "row_id": 24,
+        "actual": 23.93,
+        "predicted": 28.82720532750086,
+        "residual": -4.89720532750086
+      },
+      {
+        "row_id": 384,
+        "actual": 14.6,
+        "predicted": 16.12198250195038,
+        "residual": -1.5219825019503812
+      },
+      {
+        "row_id": 102,
+        "actual": 29.68,
+        "predicted": 28.334441976035258,
+        "residual": 1.3455580239647418
+      },
+      {
+        "row_id": 764,
+        "actual": 17.88,
+        "predicted": 17.858431326675372,
+        "residual": 0.02156867332462653
+      },
+      {
+        "row_id": 707,
+        "actual": 14.53,
+        "predicted": 15.585072983832317,
+        "residual": -1.0550729838323178
+      },
+      {
+        "row_id": 260,
+        "actual": 35.48,
+        "predicted": 30.293176172345206,
+        "residual": 5.186823827654791
+      },
+      {
+        "row_id": 194,
+        "actual": 24.23,
+        "predicted": 25.52418762082967,
+        "residual": -1.2941876208296712
+      },
+      {
+        "row_id": 550,
+        "actual": 39.97,
+        "predicted": 39.82562088857397,
+        "residual": 0.14437911142602644
+      },
+      {
+        "row_id": 3,
+        "actual": 15.55,
+        "predicted": 20.047132915230073,
+        "residual": -4.497132915230072
+      },
+      {
+        "row_id": 216,
+        "actual": 32.31,
+        "predicted": 34.304260033100455,
+        "residual": -1.9942600331004527
+      },
+      {
+        "row_id": 383,
+        "actual": 14.6,
+        "predicted": 16.12198250195038,
+        "residual": -1.5219825019503812
+      },
+      {
+        "row_id": 649,
+        "actual": 13.97,
+        "predicted": 13.963092403250926,
+        "residual": 0.00690759674907504
+      },
+      {
+        "row_id": 607,
+        "actual": 14.4,
+        "predicted": 15.38245477385976,
+        "residual": -0.9824547738597591
+      },
+      {
+        "row_id": 715,
+        "actual": 19.0,
+        "predicted": 17.55809330414783,
+        "residual": 1.4419066958521682
+      },
+      {
+        "row_id": 732,
+        "actual": 32.06,
+        "predicted": 32.23747557344885,
+        "residual": -0.17747557344884513
+      },
+      {
+        "row_id": 692,
+        "actual": 42.96,
+        "predicted": 35.15801092306765,
+        "residual": 7.801989076932351
+      },
+      {
+        "row_id": 604,
+        "actual": 14.5,
+        "predicted": 14.083981350744288,
+        "residual": 0.41601864925571164
+      },
+      {
+        "row_id": 618,
+        "actual": 18.88,
+        "predicted": 18.030021991375325,
+        "residual": 0.8499780086246744
+      },
+      {
+        "row_id": 80,
+        "actual": 10.75,
+        "predicted": 10.10154139560581,
+        "residual": 0.6484586043941896
+      },
+      {
+        "row_id": 695,
+        "actual": 40.6,
+        "predicted": 39.46943280635044,
+        "residual": 1.1305671936495614
+      },
+      {
+        "row_id": 434,
+        "actual": 28.55,
+        "predicted": 28.10677400745466,
+        "residual": 0.4432259925453401
+      },
+      {
+        "row_id": 487,
+        "actual": 31.53,
+        "predicted": 30.745437697960305,
+        "residual": 0.7845623020396957
+      },
+      {
+        "row_id": 678,
+        "actual": 35.73,
+        "predicted": 33.027686062057754,
+        "residual": 2.702313937942243
+      },
+      {
+        "row_id": 134,
+        "actual": 11.42,
+        "predicted": 12.190302320925287,
+        "residual": -0.7703023209252873
+      },
+      {
+        "row_id": 219,
+        "actual": 10.07,
+        "predicted": 8.446879890266809,
+        "residual": 1.6231201097331915
+      },
+      {
+        "row_id": 56,
+        "actual": 28.09,
+        "predicted": 28.218701371031294,
+        "residual": -0.1287013710312941
+      },
+      {
+        "row_id": 726,
+        "actual": 35.01,
+        "predicted": 33.328024084585294,
+        "residual": 1.6819759154147036
+      },
+      {
+        "row_id": 356,
+        "actual": 38.98,
+        "predicted": 33.04735322367015,
+        "residual": 5.932646776329847
+      },
+      {
+        "row_id": 535,
+        "actual": 36.66,
+        "predicted": 33.38387414428128,
+        "residual": 3.2761258557187176
+      },
+      {
+        "row_id": 345,
+        "actual": 29.34,
+        "predicted": 29.826479851523807,
+        "residual": -0.4864798515238071
+      },
+      {
+        "row_id": 297,
+        "actual": 29.54,
+        "predicted": 29.710739246519843,
+        "residual": -0.17073924651984385
+      },
+      {
+        "row_id": 463,
+        "actual": 12.17,
+        "predicted": 12.327939700007272,
+        "residual": -0.15793970000727242
+      }
+    ],
+    "train_points": [
+      {
+        "row_id": 61,
+        "actual": 23.53,
+        "predicted": 29.05055280892573,
+        "residual": -5.5205528089257285
+      },
+      {
+        "row_id": 619,
+        "actual": 18.9,
+        "predicted": 18.030021991375325,
+        "residual": 0.869978008624674
+      },
+      {
+        "row_id": 347,
+        "actual": 29.27,
+        "predicted": 29.826479851523807,
+        "residual": -0.5564798515238074
+      },
+      {
+        "row_id": 295,
+        "actual": 32.84,
+        "predicted": 30.80128775765629,
+        "residual": 2.0387122423437134
+      },
+      {
+        "row_id": 232,
+        "actual": 11.43,
+        "predicted": 11.718373633697793,
+        "residual": -0.2883736336977929
+      },
+      {
+        "row_id": 341,
+        "actual": 32.46,
+        "predicted": 30.917028362660254,
+        "residual": 1.5429716373397468
+      },
+      {
+        "row_id": 536,
+        "actual": 35.96,
+        "predicted": 33.38387414428128,
+        "residual": 2.576125855718722
+      },
+      {
+        "row_id": 307,
+        "actual": 39.86,
+        "predicted": 32.931612618666186,
+        "residual": 6.928387381333813
+      },
+      {
+        "row_id": 719,
+        "actual": 16.94,
+        "predicted": 18.232640201347877,
+        "residual": -1.2926402013478757
+      },
+      {
+        "row_id": 91,
+        "actual": 15.42,
+        "predicted": 12.749108613121376,
+        "residual": 2.6708913868786244
+      },
+      {
+        "row_id": 378,
+        "actual": 16.84,
+        "predicted": 15.447435604750332,
+        "residual": 1.3925643952496678
+      },
+      {
+        "row_id": 236,
+        "actual": 15.16,
+        "predicted": 12.392920530897845,
+        "residual": 2.767079469102155
+      },
+      {
+        "row_id": 159,
+        "actual": 24.17,
+        "predicted": 29.04540446643633,
+        "residual": -4.875404466436329
+      },
+      {
+        "row_id": 70,
+        "actual": 32.12,
+        "predicted": 34.66044811532399,
+        "residual": -2.54044811532399
+      },
+      {
+        "row_id": 261,
+        "actual": 32.31,
+        "predicted": 34.604598055628,
+        "residual": -2.2945980556280006
+      },
+      {
+        "row_id": 132,
+        "actual": 11.49,
+        "predicted": 10.891828897809827,
+        "residual": 0.5981711021901734
+      },
+      {
+        "row_id": 45,
+        "actual": 8.6,
+        "predicted": 7.590412722498295,
+        "residual": 1.009587277501705
+      },
+      {
+        "row_id": 71,
+        "actual": 32.94,
+        "predicted": 34.66044811532399,
+        "residual": -1.7204481153239897
+      },
+      {
+        "row_id": 265,
+        "actual": 10.47,
+        "predicted": 8.747217912794353,
+        "residual": 1.7227820872056476
+      },
+      {
+        "row_id": 674,
+        "actual": 32.67,
+        "predicted": 30.689360394079657,
+        "residual": 1.980639605920345
+      },
+      {
+        "row_id": 287,
+        "actual": 12.8,
+        "predicted": 13.367805450625438,
+        "residual": -0.5678054506254373
+      },
+      {
+        "row_id": 641,
+        "actual": 41.26,
+        "predicted": 35.509050662801776,
+        "residual": 5.750949337198222
+      },
+      {
+        "row_id": 136,
+        "actual": 11.43,
+        "predicted": 12.190302320925287,
+        "residual": -0.7603023209252875
+      },
+      {
+        "row_id": 746,
+        "actual": 14.19,
+        "predicted": 13.912390686044338,
+        "residual": 0.27760931395566146
+      },
+      {
+        "row_id": 166,
+        "actual": 33.28,
+        "predicted": 34.65529977283459,
+        "residual": -1.3752997728345875
+      },
+      {
+        "row_id": 165,
+        "actual": 32.52,
+        "predicted": 34.65529977283459,
+        "residual": -2.1352997728345855
+      },
+      {
+        "row_id": 29,
+        "actual": 6.37,
+        "predicted": 4.268298607782681,
+        "residual": 2.1017013922173193
+      },
+      {
+        "row_id": 609,
+        "actual": 14.75,
+        "predicted": 16.057001671059812,
+        "residual": -1.3070016710598118
+      },
+      {
+        "row_id": 584,
+        "actual": 35.69,
+        "predicted": 33.49961474928525,
+        "residual": 2.1903852507147477
+      },
+      {
+        "row_id": 747,
+        "actual": 14.17,
+        "predicted": 13.912390686044338,
+        "residual": 0.2576093139556619
+      },
+      {
+        "row_id": 293,
+        "actual": 32.68,
+        "predicted": 30.80128775765629,
+        "residual": 1.8787122423437097
+      },
+      {
+        "row_id": 137,
+        "actual": 15.41,
+        "predicted": 12.86484921812534,
+        "residual": 2.5451507818746606
+      },
+      {
+        "row_id": 433,
+        "actual": 28.7,
+        "predicted": 28.10677400745466,
+        "residual": 0.5932259925453387
+      },
+      {
+        "row_id": 555,
+        "actual": 14.5,
+        "predicted": 13.968240745740324,
+        "residual": 0.5317592542596756
+      },
+      {
+        "row_id": 320,
+        "actual": 12.63,
+        "predicted": 12.684127782230803,
+        "residual": -0.05412778223080217
+      },
+      {
+        "row_id": 595,
+        "actual": 42.74,
+        "predicted": 35.629939610295146,
+        "residual": 7.110060389704856
+      },
+      {
+        "row_id": 7,
+        "actual": 20.71,
+        "predicted": 22.385458583208166,
+        "residual": -1.6754585832081652
+      },
+      {
+        "row_id": 616,
+        "actual": 15.3,
+        "predicted": 17.355475094175272,
+        "residual": -2.0554750941752715
+      },
+      {
+        "row_id": 358,
+        "actual": 36.28,
+        "predicted": 37.35877510695295,
+        "residual": -1.0787751069529463
+      },
+      {
+        "row_id": 74,
+        "actual": 10.43,
+        "predicted": 8.80306797249034,
+        "residual": 1.6269320275096604
+      },
+      {
+        "row_id": 353,
+        "actual": 38.57,
+        "predicted": 33.04735322367015,
+        "residual": 5.52264677632985
+      },
+      {
+        "row_id": 498,
+        "actual": 39.83,
+        "predicted": 32.8757625589702,
+        "residual": 6.954237441029797
+      },
+      {
+        "row_id": 146,
+        "actual": 24.4,
+        "predicted": 25.8752273605638,
+        "residual": -1.475227360563803
+      },
+      {
+        "row_id": 515,
+        "actual": 12.18,
+        "predicted": 13.302824619734869,
+        "residual": -1.1228246197348692
+      },
+      {
+        "row_id": 292,
+        "actual": 28.41,
+        "predicted": 28.462962089678193,
+        "residual": -0.052962089678192825
+      },
+      {
+        "row_id": 133,
+        "actual": 11.45,
+        "predicted": 12.190302320925287,
+        "residual": -0.7403023209252879
+      },
+      {
+        "row_id": 560,
+        "actual": 14.58,
+        "predicted": 15.266714168855795,
+        "residual": -0.6867141688557954
+      },
+      {
+        "row_id": 632,
+        "actual": 34.29,
+        "predicted": 33.37872580179188,
+        "residual": 0.911274198208119
+      },
+      {
+        "row_id": 720,
+        "actual": 16.77,
+        "predicted": 18.232640201347877,
+        "residual": -1.4626402013478774
+      },
+      {
+        "row_id": 396,
+        "actual": 29.07,
+        "predicted": 29.705590904030444,
+        "residual": -0.6355909040304439
+      },
+      {
+        "row_id": 42,
+        "actual": 10.54,
+        "predicted": 6.915865825298246,
+        "residual": 3.6241341747017533
+      },
+      {
+        "row_id": 638,
+        "actual": 29.67,
+        "predicted": 34.210577239686316,
+        "residual": -4.540577239686314
+      },
+      {
+        "row_id": 109,
+        "actual": 23.75,
+        "predicted": 29.166293413929694,
+        "residual": -5.416293413929694
+      },
+      {
+        "row_id": 482,
+        "actual": 28.58,
+        "predicted": 28.40711202998221,
+        "residual": 0.17288797001778988
+      },
+      {
+        "row_id": 57,
+        "actual": 26.28,
+        "predicted": 27.128152859894847,
+        "residual": -0.8481528598948458
+      },
+      {
+        "row_id": 324,
+        "actual": 12.72,
+        "predicted": 13.358674679430855,
+        "residual": -0.6386746794308547
+      },
+      {
+        "row_id": 686,
+        "actual": 28.05,
+        "predicted": 33.85953749995219,
+        "residual": -5.809537499952189
+      },
+      {
+        "row_id": 759,
+        "actual": 14.92,
+        "predicted": 17.18388442947532,
+        "residual": -2.26388442947532
+      },
+      {
+        "row_id": 573,
+        "actual": 15.09,
+        "predicted": 18.58882828357141,
+        "residual": -3.4988282835714095
+      },
+      {
+        "row_id": 530,
+        "actual": 32.26,
+        "predicted": 31.04554847630319,
+        "residual": 1.214451523696809
+      },
+      {
+        "row_id": 25,
+        "actual": 6.07,
+        "predicted": 2.9698251846672097,
+        "residual": 3.1001748153327906
+      },
+      {
+        "row_id": 466,
+        "actual": 12.95,
+        "predicted": 13.002486597207325,
+        "residual": -0.0524865972073254
+      },
+      {
+        "row_id": 248,
+        "actual": 29.02,
+        "predicted": 28.16285131133531,
+        "residual": 0.8571486886646902
+      },
+      {
+        "row_id": 444,
+        "actual": 29.88,
+        "predicted": 29.35455116429631,
+        "residual": 0.5254488357036884
+      },
+      {
+        "row_id": 352,
+        "actual": 24.94,
+        "predicted": 31.74887980055469,
+        "residual": -6.808879800554688
+      },
+      {
+        "row_id": 328,
+        "actual": 13.18,
+        "predicted": 14.657148102546316,
+        "residual": -1.477148102546316
+      },
+      {
+        "row_id": 111,
+        "actual": 23.67,
+        "predicted": 29.166293413929694,
+        "residual": -5.496293413929692
+      },
+      {
+        "row_id": 83,
+        "actual": 11.09,
+        "predicted": 10.776088292805863,
+        "residual": 0.3139117071941371
+      },
+      {
+        "row_id": 52,
+        "actual": 24.59,
+        "predicted": 25.8803757030532,
+        "residual": -1.2903757030532006
+      },
+      {
+        "row_id": 450,
+        "actual": 38.84,
+        "predicted": 32.575424536442654,
+        "residual": 6.26457546355735
+      },
+      {
+        "row_id": 763,
+        "actual": 18.16,
+        "predicted": 17.858431326675372,
+        "residual": 0.30156867332462767
+      },
+      {
+        "row_id": 704,
+        "actual": 14.66,
+        "predicted": 14.910526086632265,
+        "residual": -0.2505260866322647
+      },
+      {
+        "row_id": 620,
+        "actual": 19.12,
+        "predicted": 18.030021991375325,
+        "residual": 1.0899780086246764
+      },
+      {
+        "row_id": 199,
+        "actual": 28.86,
+        "predicted": 27.86251328880776,
+        "residual": 0.9974867111922379
+      },
+      {
+        "row_id": 539,
+        "actual": 32.09,
+        "predicted": 32.29332563314483,
+        "residual": -0.20332563314482854
+      },
+      {
+        "row_id": 330,
+        "actual": 17.35,
+        "predicted": 15.331694999746368,
+        "residual": 2.0183050002536334
+      },
+      {
+        "row_id": 303,
+        "actual": 26.97,
+        "predicted": 31.633139195550726,
+        "residual": -4.663139195550727
+      },
+      {
+        "row_id": 335,
+        "actual": 15.08,
+        "predicted": 16.006241896946417,
+        "residual": -0.9262418969464168
+      },
+      {
+        "row_id": 140,
+        "actual": 15.19,
+        "predicted": 12.86484921812534,
+        "residual": 2.32515078187466
+      },
+      {
+        "row_id": 486,
+        "actual": 32.31,
+        "predicted": 30.745437697960305,
+        "residual": 1.5645623020396968
+      },
+      {
+        "row_id": 548,
+        "actual": 41.67,
+        "predicted": 35.514199005291175,
+        "residual": 6.155800994708827
+      },
+      {
+        "row_id": 19,
+        "actual": 29.63,
+        "predicted": 24.515783444218062,
+        "residual": 5.114216555781937
+      },
+      {
+        "row_id": 594,
+        "actual": 43.1,
+        "predicted": 35.629939610295146,
+        "residual": 7.470060389704855
+      },
+      {
+        "row_id": 141,
+        "actual": 12.88,
+        "predicted": 13.539396115325388,
+        "residual": -0.6593961153253876
+      },
+      {
+        "row_id": 327,
+        "actual": 13.17,
+        "predicted": 14.657148102546316,
+        "residual": -1.4871481025463158
+      },
+      {
+        "row_id": 267,
+        "actual": 10.34,
+        "predicted": 8.747217912794353,
+        "residual": 1.5927820872056468
+      },
+      {
+        "row_id": 627,
+        "actual": 32.23,
+        "predicted": 31.04040013381379,
+        "residual": 1.1895998661862066
+      },
+      {
+        "row_id": 84,
+        "actual": 11.16,
+        "predicted": 10.776088292805863,
+        "residual": 0.38391170719413736
+      },
+      {
+        "row_id": 62,
+        "actual": 24.03,
+        "predicted": 29.05055280892573,
+        "residual": -5.0205528089257285
+      },
+      {
+        "row_id": 633,
+        "actual": 31.28,
+        "predicted": 32.28817729065543,
+        "residual": -1.008177290655432
+      },
+      {
+        "row_id": 736,
+        "actual": 29.92,
+        "predicted": 34.15987552247973,
+        "residual": -4.239875522479728
+      },
+      {
+        "row_id": 30,
+        "actual": 6.4,
+        "predicted": 4.268298607782681,
+        "residual": 2.1317013922173196
+      },
+      {
+        "row_id": 336,
+        "actual": 15.16,
+        "predicted": 16.006241896946417,
+        "residual": -0.8462418969464167
+      },
+      {
+        "row_id": 600,
+        "actual": 40.42,
+        "predicted": 39.941361493577936,
+        "residual": 0.4786385064220653
+      },
+      {
+        "row_id": 558,
+        "actual": 14.6,
+        "predicted": 15.266714168855795,
+        "residual": -0.6667141688557958
+      },
+      {
+        "row_id": 312,
+        "actual": 36.43,
+        "predicted": 37.24303450194898,
+        "residual": -0.8130345019489837
+      },
+      {
+        "row_id": 430,
+        "actual": 14.34,
+        "predicted": 16.001093554457018,
+        "residual": -1.6610935544570182
+      },
+      {
+        "row_id": 183,
+        "actual": 11.53,
+        "predicted": 12.069413373431924,
+        "residual": -0.5394133734319251
+      },
+      {
+        "row_id": 587,
+        "actual": 32.13,
+        "predicted": 32.4090662381488,
+        "residual": -0.2790662381488005
+      },
+      {
+        "row_id": 680,
+        "actual": 36.57,
+        "predicted": 33.027686062057754,
+        "residual": 3.5423139379422466
+      },
+      {
+        "row_id": 465,
+        "actual": 12.91,
+        "predicted": 13.002486597207325,
+        "residual": -0.09248659720732455
+      },
+      {
+        "row_id": 224,
+        "actual": 10.72,
+        "predicted": 9.74535331338228,
+        "residual": 0.9746466866177208
+      },
+      {
+        "row_id": 394,
+        "actual": 29.4,
+        "predicted": 29.705590904030444,
+        "residual": -0.30559090403044564
+      },
+      {
+        "row_id": 767,
+        "actual": 16.48,
+        "predicted": 18.532978223875425,
+        "residual": -2.0529782238754244
+      },
+      {
+        "row_id": 571,
+        "actual": 19.48,
+        "predicted": 17.91428138637136,
+        "residual": 1.5657186136286398
+      },
+      {
+        "row_id": 672,
+        "actual": 16.74,
+        "predicted": 18.58367994108201,
+        "residual": -1.8436799410820122
+      },
+      {
+        "row_id": 413,
+        "actual": 12.41,
+        "predicted": 12.678979439741404,
+        "residual": -0.26897943974140404
+      },
+      {
+        "row_id": 756,
+        "actual": 14.21,
+        "predicted": 15.885411006359861,
+        "residual": -1.6754110063598606
+      },
+      {
+        "row_id": 177,
+        "actual": 11.22,
+        "predicted": 10.770939950316464,
+        "residual": 0.44906004968353663
+      },
+      {
+        "row_id": 526,
+        "actual": 13.99,
+        "predicted": 15.95039183725043,
+        "residual": -1.9603918372504303
+      },
+      {
+        "row_id": 334,
+        "actual": 15.12,
+        "predicted": 16.006241896946417,
+        "residual": -0.8862418969464176
+      },
+      {
+        "row_id": 164,
+        "actual": 36.7,
+        "predicted": 30.34387788955179,
+        "residual": 6.3561221104482115
+      },
+      {
+        "row_id": 249,
+        "actual": 27.03,
+        "predicted": 27.072302800198862,
+        "residual": -0.042302800198861235
+      },
+      {
+        "row_id": 683,
+        "actual": 32.15,
+        "predicted": 31.937137550921307,
+        "residual": 0.2128624490786919
+      },
+      {
+        "row_id": 75,
+        "actual": 10.36,
+        "predicted": 8.80306797249034,
+        "residual": 1.55693202750966
+      },
+      {
+        "row_id": 440,
+        "actual": 33.28,
+        "predicted": 30.445099675432758,
+        "residual": 2.8349003245672435
+      },
+      {
+        "row_id": 644,
+        "actual": 42.08,
+        "predicted": 35.509050662801776,
+        "residual": 6.570949337198222
+      },
+      {
+        "row_id": 105,
+        "actual": 26.48,
+        "predicted": 27.24389346489881,
+        "residual": -0.7638934648988105
+      },
+      {
+        "row_id": 115,
+        "actual": 36.97,
+        "predicted": 30.464766837045154,
+        "residual": 6.505233162954845
+      },
+      {
+        "row_id": 750,
+        "actual": 12.63,
+        "predicted": 15.21086410915981,
+        "residual": -2.5808641091598084
+      },
+      {
+        "row_id": 93,
+        "actual": 12.96,
+        "predicted": 13.423655510321424,
+        "residual": -0.4636555103214235
+      },
+      {
+        "row_id": 381,
+        "actual": 14.34,
+        "predicted": 16.12198250195038,
+        "residual": -1.781982501950381
+      },
+      {
+        "row_id": 90,
+        "actual": 15.2,
+        "predicted": 12.749108613121376,
+        "residual": 2.4508913868786237
+      },
+      {
+        "row_id": 418,
+        "actual": 12.46,
+        "predicted": 13.353526336941457,
+        "residual": -0.8935263369414557
+      },
+      {
+        "row_id": 478,
+        "actual": 14.61,
+        "predicted": 15.650053814722886,
+        "residual": -1.0400538147228868
+      },
+      {
+        "row_id": 714,
+        "actual": 19.13,
+        "predicted": 17.55809330414783,
+        "residual": 1.5719066958521672
+      },
+      {
+        "row_id": 708,
+        "actual": 14.71,
+        "predicted": 15.585072983832317,
+        "residual": -0.8750729838323164
+      },
+      {
+        "row_id": 507,
+        "actual": 11.64,
+        "predicted": 11.329804299419346,
+        "residual": 0.31019570058065504
+      },
+      {
+        "row_id": 12,
+        "actual": 18.31,
+        "predicted": 21.29491007207172,
+        "residual": -2.9849100720717203
+      },
+      {
+        "row_id": 44,
+        "actual": 10.56,
+        "predicted": 6.915865825298246,
+        "residual": 3.6441341747017546
+      },
+      {
+        "row_id": 43,
+        "actual": 10.77,
+        "predicted": 6.915865825298246,
+        "residual": 3.8541341747017537
+      },
+      {
+        "row_id": 168,
+        "actual": 33.24,
+        "predicted": 34.65529977283459,
+        "residual": -1.4152997728345866
+      },
+      {
+        "row_id": 676,
+        "actual": 32.74,
+        "predicted": 30.689360394079657,
+        "residual": 2.0506396059203453
+      },
+      {
+        "row_id": 667,
+        "actual": 18.48,
+        "predicted": 17.909133043881962,
+        "residual": 0.5708669561180386
+      },
+      {
+        "row_id": 382,
+        "actual": 14.66,
+        "predicted": 16.12198250195038,
+        "residual": -1.4619825019503807
+      },
+      {
+        "row_id": 179,
+        "actual": 11.1,
+        "predicted": 10.770939950316464,
+        "residual": 0.32906004968353564
+      },
+      {
+        "row_id": 706,
+        "actual": 14.62,
+        "predicted": 15.585072983832317,
+        "residual": -0.965072983832318
+      },
+      {
+        "row_id": 519,
+        "actual": 12.78,
+        "predicted": 14.60129804285033,
+        "residual": -1.82129804285033
+      },
+      {
+        "row_id": 178,
+        "actual": 11.16,
+        "predicted": 10.770939950316464,
+        "residual": 0.38906004968353614
+      },
+      {
+        "row_id": 533,
+        "actual": 36.47,
+        "predicted": 33.38387414428128,
+        "residual": 3.08612585571872
+      },
+      {
+        "row_id": 540,
+        "actual": 31.29,
+        "predicted": 32.29332563314483,
+        "residual": -1.0033256331448328
+      },
+      {
+        "row_id": 258,
+        "actual": 36.71,
+        "predicted": 30.293176172345206,
+        "residual": 6.416823827654795
+      },
+      {
+        "row_id": 617,
+        "actual": 19.2,
+        "predicted": 18.030021991375325,
+        "residual": 1.1699780086246747
+      },
+      {
+        "row_id": 441,
+        "actual": 29.47,
+        "predicted": 29.35455116429631,
+        "residual": 0.11544883570368825
+      },
+      {
+        "row_id": 16,
+        "actual": 15.98,
+        "predicted": 23.217310021102602,
+        "residual": -7.237310021102601
+      },
+      {
+        "row_id": 479,
+        "actual": 14.61,
+        "predicted": 15.650053814722886,
+        "residual": -1.0400538147228868
+      },
+      {
+        "row_id": 257,
+        "actual": 37.03,
+        "predicted": 30.293176172345206,
+        "residual": 6.736823827654796
+      },
+      {
+        "row_id": 389,
+        "actual": 31.63,
+        "predicted": 30.79613941516689,
+        "residual": 0.8338605848331078
+      },
+      {
+        "row_id": 361,
+        "actual": 12.35,
+        "predicted": 11.501394964119296,
+        "residual": 0.8486050358807038
+      },
+      {
+        "row_id": 368,
+        "actual": 12.49,
+        "predicted": 12.799868387234767,
+        "residual": -0.30986838723476673
+      },
+      {
+        "row_id": 447,
+        "actual": 25.43,
+        "predicted": 31.276951113327193,
+        "residual": -5.846951113327194
+      },
+      {
+        "row_id": 590,
+        "actual": 29.49,
+        "predicted": 34.331466187179686,
+        "residual": -4.841466187179687
+      },
+      {
+        "row_id": 343,
+        "actual": 32.33,
+        "predicted": 30.917028362660254,
+        "residual": 1.4129716373397443
+      },
+      {
+        "row_id": 454,
+        "actual": 36.45,
+        "predicted": 36.88684641972545,
+        "residual": -0.43684641972544824
+      },
+      {
+        "row_id": 427,
+        "actual": 16.66,
+        "predicted": 15.32654665725697,
+        "residual": 1.3334533427430308
+      },
+      {
+        "row_id": 10,
+        "actual": 19.95,
+        "predicted": 21.29491007207172,
+        "residual": -1.3449100720717198
+      },
+      {
+        "row_id": 250,
+        "actual": 26.45,
+        "predicted": 27.072302800198862,
+        "residual": -0.6223028001988631
+      },
+      {
+        "row_id": 23,
+        "actual": 24.77,
+        "predicted": 28.82720532750086,
+        "residual": -4.05720532750086
+      },
+      {
+        "row_id": 222,
+        "actual": 10.68,
+        "predicted": 9.74535331338228,
+        "residual": 0.9346466866177199
+      },
+      {
+        "row_id": 527,
+        "actual": 14.16,
+        "predicted": 15.95039183725043,
+        "residual": -1.7903918372504304
+      },
+      {
+        "row_id": 752,
+        "actual": 12.42,
+        "predicted": 15.21086410915981,
+        "residual": -2.790864109159809
+      },
+      {
+        "row_id": 753,
+        "actual": 14.12,
+        "predicted": 15.885411006359861,
+        "residual": -1.7654110063598623
+      },
+      {
+        "row_id": 425,
+        "actual": 16.83,
+        "predicted": 15.32654665725697,
+        "residual": 1.503453342743029
+      },
+      {
+        "row_id": 645,
+        "actual": 39.32,
+        "predicted": 39.820472546084574,
+        "residual": -0.5004725460845734
+      },
+      {
+        "row_id": 204,
+        "actual": 27.03,
+        "predicted": 26.771964777671315,
+        "residual": 0.2580352223286866
+      },
+      {
+        "row_id": 501,
+        "actual": 35.69,
+        "predicted": 37.187184442253,
+        "residual": -1.4971844422530012
+      },
+      {
+        "row_id": 94,
+        "actual": 12.97,
+        "predicted": 13.423655510321424,
+        "residual": -0.4536555103214237
+      },
+      {
+        "row_id": 370,
+        "actual": 12.87,
+        "predicted": 13.47441528443482,
+        "residual": -0.6044152844348201
+      },
+      {
+        "row_id": 333,
+        "actual": 15.09,
+        "predicted": 16.006241896946417,
+        "residual": -0.916241896946417
+      },
+      {
+        "row_id": 523,
+        "actual": 16.76,
+        "predicted": 15.275844940050382,
+        "residual": 1.4841550599496198
+      },
+      {
+        "row_id": 285,
+        "actual": 12.59,
+        "predicted": 13.367805450625438,
+        "residual": -0.7778054506254382
+      },
+      {
+        "row_id": 185,
+        "actual": 15.16,
+        "predicted": 12.743960270631977,
+        "residual": 2.4160397293680234
+      },
+      {
+        "row_id": 624,
+        "actual": 17.15,
+        "predicted": 18.704568888575373,
+        "residual": -1.5545688885753748
+      },
+      {
+        "row_id": 366,
+        "actual": 12.29,
+        "predicted": 12.799868387234767,
+        "residual": -0.5098683872347678
+      },
+      {
+        "row_id": 154,
+        "actual": 26.47,
+        "predicted": 27.123004517405448,
+        "residual": -0.6530045174054493
+      },
+      {
+        "row_id": 76,
+        "actual": 10.39,
+        "predicted": 8.80306797249034,
+        "residual": 1.5869320275096612
+      },
+      {
+        "row_id": 423,
+        "actual": 12.74,
+        "predicted": 14.651999760056917,
+        "residual": -1.9119997600569167
+      },
+      {
+        "row_id": 278,
+        "actual": 11.34,
+        "predicted": 12.018711656225337,
+        "residual": -0.678711656225337
+      },
+      {
+        "row_id": 69,
+        "actual": 32.96,
+        "predicted": 34.66044811532399,
+        "residual": -1.7004481153239865
+      },
+      {
+        "row_id": 696,
+        "actual": 40.11,
+        "predicted": 39.46943280635044,
+        "residual": 0.6405671936495594
+      },
+      {
+        "row_id": 189,
+        "actual": 12.68,
+        "predicted": 13.418507167832026,
+        "residual": -0.7385071678320259
+      },
+      {
+        "row_id": 272,
+        "actual": 13.69,
+        "predicted": 10.045691335909824,
+        "residual": 3.6443086640901754
+      },
+      {
+        "row_id": 237,
+        "actual": 12.85,
+        "predicted": 13.067467428097894,
+        "residual": -0.2174674280978941
+      },
+      {
+        "row_id": 89,
+        "actual": 15.41,
+        "predicted": 12.749108613121376,
+        "residual": 2.6608913868786246
+      },
+      {
+        "row_id": 655,
+        "actual": 13.94,
+        "predicted": 15.261565826366397,
+        "residual": -1.3215658263663972
+      },
+      {
+        "row_id": 118,
+        "actual": 32.4,
+        "predicted": 34.77618872032795,
+        "residual": -2.376188720327953
+      },
+      {
+        "row_id": 126,
+        "actual": 10.72,
+        "predicted": 10.217282000609774,
+        "residual": 0.5027179993902262
+      },
+      {
+        "row_id": 634,
+        "actual": 32.12,
+        "predicted": 32.28817729065543,
+        "residual": -0.16817729065543574
+      },
+      {
+        "row_id": 290,
+        "actual": 28.15,
+        "predicted": 28.462962089678193,
+        "residual": -0.3129620896781944
+      },
+      {
+        "row_id": 239,
+        "actual": 13.0,
+        "predicted": 13.067467428097894,
+        "residual": -0.06746742809789374
+      },
+      {
+        "row_id": 1,
+        "actual": 15.55,
+        "predicted": 20.047132915230073,
+        "residual": -4.497132915230072
+      },
+      {
+        "row_id": 760,
+        "actual": 15.16,
+        "predicted": 17.18388442947532,
+        "residual": -2.02388442947532
+      },
+      {
+        "row_id": 369,
+        "actual": 12.85,
+        "predicted": 13.47441528443482,
+        "residual": -0.6244152844348196
+      },
+      {
+        "row_id": 673,
+        "actual": 32.85,
+        "predicted": 30.689360394079657,
+        "residual": 2.1606396059203448
+      },
+      {
+        "row_id": 435,
+        "actual": 28.15,
+        "predicted": 28.10677400745466,
+        "residual": 0.04322599254533799
+      },
+      {
+        "row_id": 279,
+        "actual": 11.22,
+        "predicted": 12.018711656225337,
+        "residual": -0.7987116562253362
+      },
+      {
+        "row_id": 603,
+        "actual": 14.18,
+        "predicted": 14.083981350744288,
+        "residual": 0.09601864925571135
+      },
+      {
+        "row_id": 117,
+        "actual": 33.16,
+        "predicted": 34.77618872032795,
+        "residual": -1.6161887203279548
+      },
+      {
+        "row_id": 229,
+        "actual": 11.44,
+        "predicted": 11.718373633697793,
+        "residual": -0.2783736336977931
+      },
+      {
+        "row_id": 546,
+        "actual": 42.62,
+        "predicted": 35.514199005291175,
+        "residual": 7.105800994708822
+      },
+      {
+        "row_id": 699,
+        "actual": 14.32,
+        "predicted": 13.612052663516794,
+        "residual": 0.7079473364832065
+      },
+      {
+        "row_id": 534,
+        "actual": 37.24,
+        "predicted": 33.38387414428128,
+        "residual": 3.856125855718723
+      },
+      {
+        "row_id": 275,
+        "actual": 11.11,
+        "predicted": 10.720238233109876,
+        "residual": 0.389761766890123
+      },
+      {
+        "row_id": 319,
+        "actual": 12.57,
+        "predicted": 12.684127782230803,
+        "residual": -0.11412778223080267
+      },
+      {
+        "row_id": 531,
+        "actual": 32.49,
+        "predicted": 31.04554847630319,
+        "residual": 1.444451523696813
+      },
+      {
+        "row_id": 145,
+        "actual": 24.28,
+        "predicted": 25.8752273605638,
+        "residual": -1.5952273605638005
+      },
+      {
+        "row_id": 480,
+        "actual": 14.65,
+        "predicted": 15.650053814722886,
+        "residual": -1.000053814722886
+      },
+      {
+        "row_id": 599,
+        "actual": 40.57,
+        "predicted": 39.941361493577936,
+        "residual": 0.6286385064220639
+      },
+      {
+        "row_id": 697,
+        "actual": 14.37,
+        "predicted": 13.612052663516794,
+        "residual": 0.7579473364832054
+      },
+      {
+        "row_id": 712,
+        "actual": 15.3,
+        "predicted": 16.88354640694778,
+        "residual": -1.5835464069477787
+      },
+      {
+        "row_id": 269,
+        "actual": 10.78,
+        "predicted": 10.045691335909824,
+        "residual": 0.7343086640901753
+      },
+      {
+        "row_id": 650,
+        "actual": 14.22,
+        "predicted": 13.963092403250926,
+        "residual": 0.25690759674907504
+      },
+      {
+        "row_id": 308,
+        "actual": 39.04,
+        "predicted": 32.931612618666186,
+        "residual": 6.108387381333813
+      },
+      {
+        "row_id": 311,
+        "actual": 36.91,
+        "predicted": 37.24303450194898,
+        "residual": -0.33303450194898687
+      },
+      {
+        "row_id": 421,
+        "actual": 12.97,
+        "predicted": 14.651999760056917,
+        "residual": -1.6819997600569163
+      },
+      {
+        "row_id": 47,
+        "actual": 8.45,
+        "predicted": 7.590412722498295,
+        "residual": 0.8595872775017046
+      },
+      {
+        "row_id": 350,
+        "actual": 25.98,
+        "predicted": 31.74887980055469,
+        "residual": -5.768879800554689
+      },
+      {
+        "row_id": 372,
+        "actual": 12.95,
+        "predicted": 13.47441528443482,
+        "residual": -0.52441528443482
+      },
+      {
+        "row_id": 596,
+        "actual": 41.92,
+        "predicted": 35.629939610295146,
+        "residual": 6.2900603897048555
+      },
+      {
+        "row_id": 262,
+        "actual": 33.21,
+        "predicted": 34.604598055628,
+        "residual": -1.394598055628002
+      },
+      {
+        "row_id": 196,
+        "actual": 24.32,
+        "predicted": 25.52418762082967,
+        "residual": -1.2041876208296713
+      },
+      {
+        "row_id": 768,
+        "actual": 16.64,
+        "predicted": 18.532978223875425,
+        "residual": -1.8929782238754242
+      },
+      {
+        "row_id": 646,
+        "actual": 39.84,
+        "predicted": 39.820472546084574,
+        "residual": 0.01952745391542976
+      },
+      {
+        "row_id": 108,
+        "actual": 25.36,
+        "predicted": 27.24389346489881,
+        "residual": -1.8838934648988115
+      },
+      {
+        "row_id": 60,
+        "actual": 25.27,
+        "predicted": 27.128152859894847,
+        "residual": -1.8581528598948474
+      },
+      {
+        "row_id": 579,
+        "actual": 32.24,
+        "predicted": 31.161289081307153,
+        "residual": 1.078710918692849
+      },
+      {
+        "row_id": 665,
+        "actual": 18.48,
+        "predicted": 17.909133043881962,
+        "residual": 0.5708669561180386
+      },
+      {
+        "row_id": 101,
+        "actual": 28.88,
+        "predicted": 28.334441976035258,
+        "residual": 0.5455580239647411
+      },
+      {
+        "row_id": 446,
+        "actual": 24.96,
+        "predicted": 31.276951113327193,
+        "residual": -6.3169511133271925
+      },
+      {
+        "row_id": 690,
+        "actual": 41.73,
+        "predicted": 35.15801092306765,
+        "residual": 6.571989076932347
+      },
+      {
+        "row_id": 728,
+        "actual": 35.24,
+        "predicted": 33.328024084585294,
+        "residual": 1.9119759154147076
+      },
+      {
+        "row_id": 424,
+        "actual": 12.84,
+        "predicted": 14.651999760056917,
+        "residual": -1.811999760056917
+      },
+      {
+        "row_id": 180,
+        "actual": 11.14,
+        "predicted": 10.770939950316464,
+        "residual": 0.36906004968353656
+      },
+      {
+        "row_id": 305,
+        "actual": 38.67,
+        "predicted": 32.931612618666186,
+        "residual": 5.7383873813338155
+      },
+      {
+        "row_id": 399,
+        "actual": 25.37,
+        "predicted": 31.627990853061327,
+        "residual": -6.257990853061326
+      },
+      {
+        "row_id": 445,
+        "actual": 25.66,
+        "predicted": 31.276951113327193,
+        "residual": -5.616951113327193
+      },
+      {
+        "row_id": 740,
+        "actual": 40.79,
+        "predicted": 35.45834894559519,
+        "residual": 5.331651054404809
+      },
+      {
+        "row_id": 150,
+        "actual": 29.01,
+        "predicted": 28.213553028541895,
+        "residual": 0.7964469714581064
+      },
+      {
+        "row_id": 125,
+        "actual": 10.64,
+        "predicted": 10.217282000609774,
+        "residual": 0.42271799939022614
+      },
+      {
+        "row_id": 612,
+        "actual": 14.62,
+        "predicted": 16.057001671059812,
+        "residual": -1.4370016710598126
+      },
+      {
+        "row_id": 670,
+        "actual": 16.35,
+        "predicted": 18.58367994108201,
+        "residual": -2.233679941082009
+      },
+      {
+        "row_id": 186,
+        "actual": 15.36,
+        "predicted": 12.743960270631977,
+        "residual": 2.6160397293680226
+      },
+      {
+        "row_id": 675,
+        "actual": 32.21,
+        "predicted": 30.689360394079657,
+        "residual": 1.5206396059203442
+      },
+      {
+        "row_id": 496,
+        "actual": 25.49,
+        "predicted": 31.57728913585474,
+        "residual": -6.087289135854743
+      },
+      {
+        "row_id": 437,
+        "actual": 32.67,
+        "predicted": 30.445099675432758,
+        "residual": 2.224900324567244
+      },
+      {
+        "row_id": 758,
+        "actual": 14.92,
+        "predicted": 17.18388442947532,
+        "residual": -2.26388442947532
+      },
+      {
+        "row_id": 576,
+        "actual": 17.14,
+        "predicted": 18.58882828357141,
+        "residual": -1.4488282835714088
+      },
+      {
+        "row_id": 322,
+        "actual": 12.93,
+        "predicted": 13.358674679430855,
+        "residual": -0.4286746794308556
+      },
+      {
+        "row_id": 354,
+        "actual": 40.19,
+        "predicted": 33.04735322367015,
+        "residual": 7.142646776329848
+      },
+      {
+        "row_id": 710,
+        "actual": 15.29,
+        "predicted": 16.88354640694778,
+        "residual": -1.5935464069477803
+      },
+      {
+        "row_id": 143,
+        "actual": 12.97,
+        "predicted": 13.539396115325388,
+        "residual": -0.5693961153253877
+      },
+      {
+        "row_id": 725,
+        "actual": 35.67,
+        "predicted": 33.328024084585294,
+        "residual": 2.3419759154147073
+      },
+      {
+        "row_id": 142,
+        "actual": 13.0,
+        "predicted": 13.539396115325388,
+        "residual": -0.5393961153253883
+      },
+      {
+        "row_id": 400,
+        "actual": 25.17,
+        "predicted": 31.627990853061327,
+        "residual": -6.457990853061325
+      },
+      {
+        "row_id": 494,
+        "actual": 25.17,
+        "predicted": 31.57728913585474,
+        "residual": -6.4072891358547395
+      },
+      {
+        "row_id": 321,
+        "actual": 12.78,
+        "predicted": 13.358674679430855,
+        "residual": -0.5786746794308559
+      },
+      {
+        "row_id": 20,
+        "actual": 28.75,
+        "predicted": 24.515783444218062,
+        "residual": 4.234216555781938
+      },
+      {
+        "row_id": 173,
+        "actual": 10.77,
+        "predicted": 10.096393053116412,
+        "residual": 0.6736069468835879
+      },
+      {
+        "row_id": 628,
+        "actual": 32.75,
+        "predicted": 31.04040013381379,
+        "residual": 1.7095998661862097
+      },
+      {
+        "row_id": 313,
+        "actual": 12.43,
+        "predicted": 11.385654359115332,
+        "residual": 1.0443456408846679
+      },
+      {
+        "row_id": 391,
+        "actual": 32.68,
+        "predicted": 30.79613941516689,
+        "residual": 1.8838605848331085
+      },
+      {
+        "row_id": 716,
+        "actual": 18.84,
+        "predicted": 17.55809330414783,
+        "residual": 1.281906695852168
+      },
+      {
+        "row_id": 13,
+        "actual": 17.05,
+        "predicted": 23.217310021102602,
+        "residual": -6.167310021102601
+      },
+      {
+        "row_id": 408,
+        "actual": 36.52,
+        "predicted": 37.237886159459585,
+        "residual": -0.7178861594595816
+      },
+      {
+        "row_id": 409,
+        "actual": 11.8,
+        "predicted": 11.380506016625933,
+        "residual": 0.4194939833740676
+      },
+      {
+        "row_id": 306,
+        "actual": 40.03,
+        "predicted": 32.931612618666186,
+        "residual": 7.098387381333815
+      },
+      {
+        "row_id": 355,
+        "actual": 39.97,
+        "predicted": 33.04735322367015,
+        "residual": 6.922646776329849
+      },
+      {
+        "row_id": 26,
+        "actual": 6.05,
+        "predicted": 2.9698251846672097,
+        "residual": 3.08017481533279
+      },
+      {
+        "row_id": 577,
+        "actual": 32.82,
+        "predicted": 31.161289081307153,
+        "residual": 1.6587109186928473
+      },
+      {
+        "row_id": 170,
+        "actual": 10.34,
+        "predicted": 8.79791963000094,
+        "residual": 1.5420803699990593
+      },
+      {
+        "row_id": 39,
+        "actual": 7.1,
+        "predicted": 6.2413189280981936,
+        "residual": 0.8586810719018061
+      },
+      {
+        "row_id": 508,
+        "actual": 12.02,
+        "predicted": 11.329804299419346,
+        "residual": 0.690195700580654
+      },
+      {
+        "row_id": 246,
+        "actual": 29.08,
+        "predicted": 28.16285131133531,
+        "residual": 0.9171486886646889
+      },
+      {
+        "row_id": 299,
+        "actual": 29.6,
+        "predicted": 29.710739246519843,
+        "residual": -0.11073924651984157
+      },
+      {
+        "row_id": 642,
+        "actual": 41.3,
+        "predicted": 35.509050662801776,
+        "residual": 5.790949337198221
+      },
+      {
+        "row_id": 417,
+        "actual": 12.34,
+        "predicted": 13.353526336941457,
+        "residual": -1.0135263369414567
+      },
+      {
+        "row_id": 528,
+        "actual": 13.86,
+        "predicted": 15.95039183725043,
+        "residual": -2.090391837250431
+      },
+      {
+        "row_id": 273,
+        "actual": 11.21,
+        "predicted": 10.720238233109876,
+        "residual": 0.4897617668901244
+      },
+      {
+        "row_id": 591,
+        "actual": 28.64,
+        "predicted": 34.331466187179686,
+        "residual": -5.691466187179685
+      },
+      {
+        "row_id": 155,
+        "actual": 26.89,
+        "predicted": 27.123004517405448,
+        "residual": -0.2330045174054476
+      },
+      {
+        "row_id": 127,
+        "actual": 10.55,
+        "predicted": 10.217282000609774,
+        "residual": 0.3327179993902263
+      },
+      {
+        "row_id": 639,
+        "actual": 29.47,
+        "predicted": 34.210577239686316,
+        "residual": -4.740577239686317
+      },
+      {
+        "row_id": 342,
+        "actual": 33.27,
+        "predicted": 30.917028362660254,
+        "residual": 2.352971637339749
+      },
+      {
+        "row_id": 431,
+        "actual": 13.95,
+        "predicted": 16.001093554457018,
+        "residual": -2.051093554457019
+      },
+      {
+        "row_id": 288,
+        "actual": 12.62,
+        "predicted": 13.367805450625438,
+        "residual": -0.7478054506254388
+      },
+      {
+        "row_id": 114,
+        "actual": 37.26,
+        "predicted": 30.464766837045154,
+        "residual": 6.795233162954844
+      },
+      {
+        "row_id": 702,
+        "actual": 14.7,
+        "predicted": 14.910526086632265,
+        "residual": -0.21052608663226557
+      },
+      {
+        "row_id": 174,
+        "actual": 10.68,
+        "predicted": 10.096393053116412,
+        "residual": 0.583606946883588
+      },
+      {
+        "row_id": 360,
+        "actual": 36.45,
+        "predicted": 37.35877510695295,
+        "residual": -0.9087751069529446
+      },
+      {
+        "row_id": 451,
+        "actual": 38.33,
+        "predicted": 32.575424536442654,
+        "residual": 5.7545754635573445
+      },
+      {
+        "row_id": 58,
+        "actual": 26.91,
+        "predicted": 27.128152859894847,
+        "residual": -0.21815285989484678
+      },
+      {
+        "row_id": 532,
+        "actual": 32.53,
+        "predicted": 31.04554847630319,
+        "residual": 1.484451523696812
+      },
+      {
+        "row_id": 223,
+        "actual": 10.53,
+        "predicted": 9.74535331338228,
+        "residual": 0.7846466866177195
+      },
+      {
+        "row_id": 281,
+        "actual": 15.16,
+        "predicted": 12.69325855342539,
+        "residual": 2.466741446574611
+      },
+      {
+        "row_id": 18,
+        "actual": 29.9,
+        "predicted": 24.515783444218062,
+        "residual": 5.384216555781936
+      },
+      {
+        "row_id": 524,
+        "actual": 16.92,
+        "predicted": 15.275844940050382,
+        "residual": 1.64415505994962
+      },
+      {
+        "row_id": 323,
+        "actual": 12.73,
+        "predicted": 13.358674679430855,
+        "residual": -0.6286746794308549
+      },
+      {
+        "row_id": 256,
+        "actual": 23.86,
+        "predicted": 28.994702749229745,
+        "residual": -5.134702749229746
+      },
+      {
+        "row_id": 518,
+        "actual": 12.82,
+        "predicted": 14.60129804285033,
+        "residual": -1.781298042850329
+      },
+      {
+        "row_id": 623,
+        "actual": 17.26,
+        "predicted": 18.704568888575373,
+        "residual": -1.4445688885753718
+      },
+      {
+        "row_id": 738,
+        "actual": 41.96,
+        "predicted": 35.45834894559519,
+        "residual": 6.50165105440481
+      },
+      {
+        "row_id": 191,
+        "actual": 12.71,
+        "predicted": 13.418507167832026,
+        "residual": -0.7085071678320247
+      },
+      {
+        "row_id": 116,
+        "actual": 36.03,
+        "predicted": 30.464766837045154,
+        "residual": 5.565233162954847
+      },
+      {
+        "row_id": 733,
+        "actual": 30.0,
+        "predicted": 34.15987552247973,
+        "residual": -4.15987552247973
+      },
+      {
+        "row_id": 468,
+        "actual": 12.86,
+        "predicted": 13.002486597207325,
+        "residual": -0.14248659720732526
+      },
+      {
+        "row_id": 95,
+        "actual": 12.93,
+        "predicted": 13.423655510321424,
+        "residual": -0.49365551032142463
+      },
+      {
+        "row_id": 181,
+        "actual": 11.59,
+        "predicted": 12.069413373431924,
+        "residual": -0.4794133734319246
+      },
+      {
+        "row_id": 302,
+        "actual": 27.27,
+        "predicted": 31.633139195550726,
+        "residual": -4.363139195550726
+      },
+      {
+        "row_id": 737,
+        "actual": 42.11,
+        "predicted": 35.45834894559519,
+        "residual": 6.651651054404809
+      },
+      {
+        "row_id": 570,
+        "actual": 19.36,
+        "predicted": 17.91428138637136,
+        "residual": 1.4457186136286388
+      },
+      {
+        "row_id": 629,
+        "actual": 34.24,
+        "predicted": 33.37872580179188,
+        "residual": 0.8612741982081218
+      },
+      {
+        "row_id": 538,
+        "actual": 32.39,
+        "predicted": 32.29332563314483,
+        "residual": 0.09667436685516861
+      },
+      {
+        "row_id": 681,
+        "actual": 32.38,
+        "predicted": 31.937137550921307,
+        "residual": 0.4428624490786959
+      },
+      {
+        "row_id": 522,
+        "actual": 16.86,
+        "predicted": 15.275844940050382,
+        "residual": 1.5841550599496177
+      },
+      {
+        "row_id": 6,
+        "actual": 21.46,
+        "predicted": 22.385458583208166,
+        "residual": -0.9254585832081652
+      },
+      {
+        "row_id": 754,
+        "actual": 14.28,
+        "predicted": 15.885411006359861,
+        "residual": -1.6054110063598621
+      },
+      {
+        "row_id": 46,
+        "actual": 8.49,
+        "predicted": 7.590412722498295,
+        "residual": 0.8995872775017055
+      },
+      {
+        "row_id": 500,
+        "actual": 38.65,
+        "predicted": 32.8757625589702,
+        "residual": 5.774237441029797
+      },
+      {
+        "row_id": 585,
+        "actual": 32.48,
+        "predicted": 32.4090662381488,
+        "residual": 0.07093376185119382
+      },
+      {
+        "row_id": 172,
+        "actual": 10.38,
+        "predicted": 8.79791963000094,
+        "residual": 1.5820803699990602
+      },
+      {
+        "row_id": 17,
+        "actual": 28.52,
+        "predicted": 24.515783444218062,
+        "residual": 4.004216555781937
+      },
+      {
+        "row_id": 49,
+        "actual": 24.58,
+        "predicted": 25.8803757030532,
+        "residual": -1.3003757030532022
+      },
+      {
+        "row_id": 744,
+        "actual": 39.86,
+        "predicted": 39.76977082887799,
+        "residual": 0.09022917112201156
+      },
+      {
+        "row_id": 705,
+        "actual": 14.54,
+        "predicted": 15.585072983832317,
+        "residual": -1.045072983832318
+      },
+      {
+        "row_id": 4,
+        "actual": 15.55,
+        "predicted": 20.047132915230073,
+        "residual": -4.497132915230072
+      },
+      {
+        "row_id": 622,
+        "actual": 17.23,
+        "predicted": 18.704568888575373,
+        "residual": -1.474568888575373
+      },
+      {
+        "row_id": 544,
+        "actual": 28.65,
+        "predicted": 34.215725582175715,
+        "residual": -5.565725582175716
+      },
+      {
+        "row_id": 317,
+        "actual": 12.57,
+        "predicted": 12.684127782230803,
+        "residual": -0.11412778223080267
+      },
+      {
+        "row_id": 542,
+        "actual": 29.91,
+        "predicted": 34.215725582175715,
+        "residual": -4.3057255821757145
+      },
+      {
+        "row_id": 481,
+        "actual": 28.69,
+        "predicted": 28.40711202998221,
+        "residual": 0.28288797001779287
+      },
+      {
+        "row_id": 448,
+        "actual": 26.0,
+        "predicted": 31.276951113327193,
+        "residual": -5.276951113327193
+      },
+      {
+        "row_id": 709,
+        "actual": 15.34,
+        "predicted": 16.88354640694778,
+        "residual": -1.5435464069477796
+      },
+      {
+        "row_id": 284,
+        "actual": 15.36,
+        "predicted": 12.69325855342539,
+        "residual": 2.66674144657461
+      },
+      {
+        "row_id": 97,
+        "actual": 24.29,
+        "predicted": 25.996116308057164,
+        "residual": -1.7061163080571653
+      },
+      {
+        "row_id": 286,
+        "actual": 12.74,
+        "predicted": 13.367805450625438,
+        "residual": -0.6278054506254378
+      },
+      {
+        "row_id": 516,
+        "actual": 12.47,
+        "predicted": 13.302824619734869,
+        "residual": -0.8328246197348683
+      },
+      {
+        "row_id": 226,
+        "actual": 11.22,
+        "predicted": 10.419900210582332,
+        "residual": 0.8000997894176685
+      },
+      {
+        "row_id": 27,
+        "actual": 6.01,
+        "predicted": 2.9698251846672097,
+        "residual": 3.04017481533279
+      },
+      {
+        "row_id": 608,
+        "actual": 14.71,
+        "predicted": 15.38245477385976,
+        "residual": -0.6724547738597586
+      },
+      {
+        "row_id": 264,
+        "actual": 33.27,
+        "predicted": 34.604598055628,
+        "residual": -1.3345980556279997
+      },
+      {
+        "row_id": 438,
+        "actual": 31.69,
+        "predicted": 30.445099675432758,
+        "residual": 1.2449003245672436
+      },
+      {
+        "row_id": 51,
+        "actual": 24.63,
+        "predicted": 25.8803757030532,
+        "residual": -1.2503757030532014
+      },
+      {
+        "row_id": 365,
+        "actual": 12.33,
+        "predicted": 12.799868387234767,
+        "residual": -0.46986838723476687
+      },
+      {
+        "row_id": 230,
+        "actual": 11.42,
+        "predicted": 11.718373633697793,
+        "residual": -0.2983736336977927
+      },
+      {
+        "row_id": 38,
+        "actual": 7.1,
+        "predicted": 6.2413189280981936,
+        "residual": 0.8586810719018061
+      },
+      {
+        "row_id": 158,
+        "actual": 23.84,
+        "predicted": 29.04540446643633,
+        "residual": -5.205404466436331
+      },
+      {
+        "row_id": 238,
+        "actual": 13.04,
+        "predicted": 13.067467428097894,
+        "residual": -0.027467428097894597
+      },
+      {
+        "row_id": 739,
+        "actual": 41.09,
+        "predicted": 35.45834894559519,
+        "residual": 5.631651054404813
+      },
+      {
+        "row_id": 375,
+        "actual": 12.77,
+        "predicted": 14.77288870755028,
+        "residual": -2.00288870755028
+      },
+      {
+        "row_id": 470,
+        "actual": 13.0,
+        "predicted": 14.300960020322785,
+        "residual": -1.3009600203227851
+      },
+      {
+        "row_id": 371,
+        "actual": 12.73,
+        "predicted": 13.47441528443482,
+        "residual": -0.7444152844348189
+      },
+      {
+        "row_id": 443,
+        "actual": 29.08,
+        "predicted": 29.35455116429631,
+        "residual": -0.2745511642963123
+      },
+      {
+        "row_id": 741,
+        "actual": 38.82,
+        "predicted": 39.76977082887799,
+        "residual": -0.9497708288779876
+      },
+      {
+        "row_id": 176,
+        "actual": 10.7,
+        "predicted": 10.096393053116412,
+        "residual": 0.6036069468835876
+      },
+      {
+        "row_id": 656,
+        "actual": 13.86,
+        "predicted": 15.261565826366397,
+        "residual": -1.4015658263663973
+      },
+      {
+        "row_id": 128,
+        "actual": 10.68,
+        "predicted": 10.217282000609774,
+        "residual": 0.4627179993902253
+      },
+      {
+        "row_id": 572,
+        "actual": 19.42,
+        "predicted": 17.91428138637136,
+        "residual": 1.5057186136286411
+      },
+      {
+        "row_id": 195,
+        "actual": 24.04,
+        "predicted": 25.52418762082967,
+        "residual": -1.4841876208296725
+      },
+      {
+        "row_id": 658,
+        "actual": 14.56,
+        "predicted": 15.936112723566449,
+        "residual": -1.3761127235664485
+      },
+      {
+        "row_id": 666,
+        "actual": 18.71,
+        "predicted": 17.909133043881962,
+        "residual": 0.800866956118039
+      },
+      {
+        "row_id": 504,
+        "actual": 36.7,
+        "predicted": 37.187184442253,
+        "residual": -0.48718444225299606
+      },
+      {
+        "row_id": 743,
+        "actual": 39.31,
+        "predicted": 39.76977082887799,
+        "residual": -0.4597708288779856
+      },
+      {
+        "row_id": 722,
+        "actual": 32.72,
+        "predicted": 30.989698416607204,
+        "residual": 1.7303015833927944
+      },
+      {
+        "row_id": 742,
+        "actual": 39.72,
+        "predicted": 39.76977082887799,
+        "residual": -0.049770828877989004
+      },
+      {
+        "row_id": 163,
+        "actual": 36.97,
+        "predicted": 30.34387788955179,
+        "residual": 6.6261221104482075
+      },
+      {
+        "row_id": 553,
+        "actual": 14.52,
+        "predicted": 13.968240745740324,
+        "residual": 0.5517592542596752
+      },
+      {
+        "row_id": 153,
+        "actual": 25.41,
+        "predicted": 27.123004517405448,
+        "residual": -1.713004517405448
+      },
+      {
+        "row_id": 537,
+        "actual": 31.89,
+        "predicted": 32.29332563314483,
+        "residual": -0.4033256331448314
+      },
+      {
+        "row_id": 552,
+        "actual": 40.43,
+        "predicted": 39.82562088857397,
+        "residual": 0.6043791114260273
+      },
+      {
+        "row_id": 592,
+        "actual": 28.01,
+        "predicted": 34.331466187179686,
+        "residual": -6.321466187179684
+      },
+      {
+        "row_id": 112,
+        "actual": 22.79,
+        "predicted": 29.166293413929694,
+        "residual": -6.3762934139296945
+      },
+      {
+        "row_id": 227,
+        "actual": 11.07,
+        "predicted": 10.419900210582332,
+        "residual": 0.6500997894176681
+      },
+      {
+        "row_id": 543,
+        "actual": 29.53,
+        "predicted": 34.215725582175715,
+        "residual": -4.6857255821757136
+      },
+      {
+        "row_id": 104,
+        "actual": 27.9,
+        "predicted": 28.334441976035258,
+        "residual": -0.43444197603525936
+      },
+      {
+        "row_id": 422,
+        "actual": 13.01,
+        "predicted": 14.651999760056917,
+        "residual": -1.6419997600569172
+      },
+      {
+        "row_id": 420,
+        "actual": 12.12,
+        "predicted": 13.353526336941457,
+        "residual": -1.2335263369414573
+      },
+      {
+        "row_id": 120,
+        "actual": 32.41,
+        "predicted": 34.77618872032795,
+        "residual": -2.366188720327955
+      },
+      {
+        "row_id": 54,
+        "actual": 29.87,
+        "predicted": 28.218701371031294,
+        "residual": 1.651298628968707
+      },
+      {
+        "row_id": 152,
+        "actual": 29.05,
+        "predicted": 28.213553028541895,
+        "residual": 0.8364469714581055
+      },
+      {
+        "row_id": 404,
+        "actual": 39.83,
+        "predicted": 32.92646427617679,
+        "residual": 6.903535723823211
+      },
+      {
+        "row_id": 724,
+        "actual": 32.73,
+        "predicted": 30.989698416607204,
+        "residual": 1.7403015833927924
+      },
+      {
+        "row_id": 208,
+        "actual": 24.24,
+        "predicted": 28.694364726702197,
+        "residual": -4.454364726702199
+      },
+      {
+        "row_id": 651,
+        "actual": 14.1,
+        "predicted": 13.963092403250926,
+        "residual": 0.13690759674907405
+      },
+      {
+        "row_id": 598,
+        "actual": 40.15,
+        "predicted": 39.941361493577936,
+        "residual": 0.20863850642206216
+      },
+      {
+        "row_id": 9,
+        "actual": 19.5,
+        "predicted": 21.29491007207172,
+        "residual": -1.794910072071719
+      },
+      {
+        "row_id": 626,
+        "actual": 32.69,
+        "predicted": 31.04040013381379,
+        "residual": 1.6495998661862075
+      },
+      {
+        "row_id": 37,
+        "actual": 7.18,
+        "predicted": 6.2413189280981936,
+        "residual": 0.9386810719018062
+      },
+      {
+        "row_id": 453,
+        "actual": 36.95,
+        "predicted": 36.88684641972545,
+        "residual": 0.06315358027455176
+      },
+      {
+        "row_id": 254,
+        "actual": 23.89,
+        "predicted": 28.994702749229745,
+        "residual": -5.1047027492297445
+      },
+      {
+        "row_id": 304,
+        "actual": 26.19,
+        "predicted": 31.633139195550726,
+        "residual": -5.4431391955507245
+      },
+      {
+        "row_id": 586,
+        "actual": 32.74,
+        "predicted": 32.4090662381488,
+        "residual": 0.33093376185119894
+      },
+      {
+        "row_id": 559,
+        "actual": 14.5,
+        "predicted": 15.266714168855795,
+        "residual": -0.7667141688557955
+      },
+      {
+        "row_id": 727,
+        "actual": 34.72,
+        "predicted": 33.328024084585294,
+        "residual": 1.3919759154147044
+      },
+      {
+        "row_id": 263,
+        "actual": 32.46,
+        "predicted": 34.604598055628,
+        "residual": -2.144598055628002
+      },
+      {
+        "row_id": 298,
+        "actual": 30.05,
+        "predicted": 29.710739246519843,
+        "residual": 0.3392607534801577
+      },
+      {
+        "row_id": 415,
+        "actual": 12.1,
+        "predicted": 12.678979439741404,
+        "residual": -0.5789794397414045
+      },
+      {
+        "row_id": 151,
+        "actual": 29.62,
+        "predicted": 28.213553028541895,
+        "residual": 1.4064469714581058
+      },
+      {
+        "row_id": 614,
+        "actual": 15.29,
+        "predicted": 17.355475094175272,
+        "residual": -2.065475094175273
+      },
+      {
+        "row_id": 685,
+        "actual": 28.93,
+        "predicted": 33.85953749995219,
+        "residual": -4.92953749995219
+      },
+      {
+        "row_id": 551,
+        "actual": 40.71,
+        "predicted": 39.82562088857397,
+        "residual": 0.8843791114260284
+      },
+      {
+        "row_id": 489,
+        "actual": 29.71,
+        "predicted": 29.65488918682386,
+        "residual": 0.055110813176142415
+      },
+      {
+        "row_id": 148,
+        "actual": 24.35,
+        "predicted": 25.8752273605638,
+        "residual": -1.5252273605638003
+      },
+      {
+        "row_id": 147,
+        "actual": 24.11,
+        "predicted": 25.8752273605638,
+        "residual": -1.7652273605638023
+      },
+      {
+        "row_id": 568,
+        "actual": 15.23,
+        "predicted": 17.23973448917131,
+        "residual": -2.009734489171308
+      },
+      {
+        "row_id": 713,
+        "actual": 19.06,
+        "predicted": 17.55809330414783,
+        "residual": 1.501906695852167
+      },
+      {
+        "row_id": 581,
+        "actual": 35.84,
+        "predicted": 33.49961474928525,
+        "residual": 2.3403852507147533
+      },
+      {
+        "row_id": 349,
+        "actual": 25.74,
+        "predicted": 31.74887980055469,
+        "residual": -6.008879800554691
+      },
+      {
+        "row_id": 464,
+        "actual": 12.28,
+        "predicted": 12.327939700007272,
+        "residual": -0.04793970000727299
+      },
+      {
+        "row_id": 326,
+        "actual": 13.18,
+        "predicted": 14.657148102546316,
+        "residual": -1.477148102546316
+      },
+      {
+        "row_id": 187,
+        "actual": 15.12,
+        "predicted": 12.743960270631977,
+        "residual": 2.3760397293680224
+      },
+      {
+        "row_id": 124,
+        "actual": 10.45,
+        "predicted": 8.918808577494303,
+        "residual": 1.531191422505696
+      },
+      {
+        "row_id": 657,
+        "actual": 14.32,
+        "predicted": 15.936112723566449,
+        "residual": -1.6161127235664488
+      },
+      {
+        "row_id": 144,
+        "actual": 13.04,
+        "predicted": 13.539396115325388,
+        "residual": -0.4993961153253892
+      },
+      {
+        "row_id": 734,
+        "actual": 29.5,
+        "predicted": 34.15987552247973,
+        "residual": -4.65987552247973
+      },
+      {
+        "row_id": 198,
+        "actual": 28.05,
+        "predicted": 27.86251328880776,
+        "residual": 0.18748671119223914
+      },
+      {
+        "row_id": 280,
+        "actual": 11.34,
+        "predicted": 12.018711656225337,
+        "residual": -0.678711656225337
+      },
+      {
+        "row_id": 294,
+        "actual": 33.48,
+        "predicted": 30.80128775765629,
+        "residual": 2.678712242343707
+      },
+      {
+        "row_id": 401,
+        "actual": 39.04,
+        "predicted": 32.92646427617679,
+        "residual": 6.113535723823212
+      },
+      {
+        "row_id": 123,
+        "actual": 10.32,
+        "predicted": 8.918808577494303,
+        "residual": 1.401191422505697
+      },
+      {
+        "row_id": 184,
+        "actual": 11.61,
+        "predicted": 12.069413373431924,
+        "residual": -0.459413373431925
+      },
+      {
+        "row_id": 203,
+        "actual": 26.33,
+        "predicted": 26.771964777671315,
+        "residual": -0.44196477767131626
+      },
+      {
+        "row_id": 439,
+        "actual": 32.07,
+        "predicted": 30.445099675432758,
+        "residual": 1.6249003245672426
+      },
+      {
+        "row_id": 247,
+        "actual": 28.03,
+        "predicted": 28.16285131133531,
+        "residual": -0.13285131133530825
+      },
+      {
+        "row_id": 416,
+        "actual": 12.19,
+        "predicted": 12.678979439741404,
+        "residual": -0.4889794397414047
+      },
+      {
+        "row_id": 684,
+        "actual": 32.75,
+        "predicted": 31.937137550921307,
+        "residual": 0.8128624490786933
+      },
+      {
+        "row_id": 130,
+        "actual": 11.46,
+        "predicted": 10.891828897809827,
+        "residual": 0.5681711021901741
+      },
+      {
+        "row_id": 403,
+        "actual": 39.81,
+        "predicted": 32.92646427617679,
+        "residual": 6.883535723823215
+      },
+      {
+        "row_id": 610,
+        "actual": 14.71,
+        "predicted": 16.057001671059812,
+        "residual": -1.347001671059811
+      },
+      {
+        "row_id": 602,
+        "actual": 14.45,
+        "predicted": 14.083981350744288,
+        "residual": 0.3660186492557109
+      },
+      {
+        "row_id": 698,
+        "actual": 14.48,
+        "predicted": 13.612052663516794,
+        "residual": 0.8679473364832067
+      },
+      {
+        "row_id": 220,
+        "actual": 10.14,
+        "predicted": 8.446879890266809,
+        "residual": 1.6931201097331918
+      },
+      {
+        "row_id": 731,
+        "actual": 31.12,
+        "predicted": 32.23747557344885,
+        "residual": -1.1174755734488464
+      },
+      {
+        "row_id": 589,
+        "actual": 28.95,
+        "predicted": 34.331466187179686,
+        "residual": -5.3814661871796865
+      },
+      {
+        "row_id": 703,
+        "actual": 14.47,
+        "predicted": 14.910526086632265,
+        "residual": -0.4405260866322642
+      },
+      {
+        "row_id": 597,
+        "actual": 40.78,
+        "predicted": 39.941361493577936,
+        "residual": 0.8386385064220647
+      },
+      {
+        "row_id": 387,
+        "actual": 28.17,
+        "predicted": 28.457813747188794,
+        "residual": -0.2878137471887925
+      },
+      {
+        "row_id": 745,
+        "actual": 14.41,
+        "predicted": 13.912390686044338,
+        "residual": 0.4976093139556621
+      },
+      {
+        "row_id": 510,
+        "actual": 12.19,
+        "predicted": 12.628277722534817,
+        "residual": -0.4382777225348171
+      },
+      {
+        "row_id": 268,
+        "actual": 10.39,
+        "predicted": 8.747217912794353,
+        "residual": 1.6427820872056476
+      },
+      {
+        "row_id": 635,
+        "actual": 32.05,
+        "predicted": 32.28817729065543,
+        "residual": -0.23817729065543602
+      },
+      {
+        "row_id": 442,
+        "actual": 28.42,
+        "predicted": 29.35455116429631,
+        "residual": -0.9345511642963089
+      },
+      {
+        "row_id": 497,
+        "actual": 39.89,
+        "predicted": 32.8757625589702,
+        "residual": 7.014237441029799
+      },
+      {
+        "row_id": 113,
+        "actual": 35.65,
+        "predicted": 30.464766837045154,
+        "residual": 5.1852331629548445
+      },
+      {
+        "row_id": 233,
+        "actual": 15.4,
+        "predicted": 12.392920530897845,
+        "residual": 3.0070794691021554
+      },
+      {
+        "row_id": 671,
+        "actual": 16.55,
+        "predicted": 18.58367994108201,
+        "residual": -2.03367994108201
+      },
+      {
+        "row_id": 374,
+        "actual": 12.93,
+        "predicted": 14.77288870755028,
+        "residual": -1.84288870755028
+      },
+      {
+        "row_id": 234,
+        "actual": 15.19,
+        "predicted": 12.392920530897845,
+        "residual": 2.7970794691021545
+      },
+      {
+        "row_id": 611,
+        "actual": 14.33,
+        "predicted": 16.057001671059812,
+        "residual": -1.7270016710598117
+      },
+      {
+        "row_id": 318,
+        "actual": 12.65,
+        "predicted": 12.684127782230803,
+        "residual": -0.034127782230802595
+      },
+      {
+        "row_id": 411,
+        "actual": 11.98,
+        "predicted": 11.380506016625933,
+        "residual": 0.5994939833740673
+      },
+      {
+        "row_id": 689,
+        "actual": 42.77,
+        "predicted": 35.15801092306765,
+        "residual": 7.611989076932353
+      },
+      {
+        "row_id": 359,
+        "actual": 36.86,
+        "predicted": 37.35877510695295,
+        "residual": -0.498775106952948
+      },
+      {
+        "row_id": 259,
+        "actual": 36.77,
+        "predicted": 30.293176172345206,
+        "residual": 6.476823827654798
+      },
+      {
+        "row_id": 283,
+        "actual": 15.12,
+        "predicted": 12.69325855342539,
+        "residual": 2.42674144657461
+      },
+      {
+        "row_id": 377,
+        "actual": 17.14,
+        "predicted": 15.447435604750332,
+        "residual": 1.6925643952496685
+      },
+      {
+        "row_id": 385,
+        "actual": 28.67,
+        "predicted": 28.457813747188794,
+        "residual": 0.2121862528112075
+      },
+      {
+        "row_id": 225,
+        "actual": 11.18,
+        "predicted": 10.419900210582332,
+        "residual": 0.7600997894176675
+      },
+      {
+        "row_id": 730,
+        "actual": 31.81,
+        "predicted": 32.23747557344885,
+        "residual": -0.4274755734488487
+      },
+      {
+        "row_id": 631,
+        "actual": 35.05,
+        "predicted": 33.37872580179188,
+        "residual": 1.671274198208117
+      },
+      {
+        "row_id": 473,
+        "actual": 16.99,
+        "predicted": 14.975506917522837,
+        "residual": 2.014493082477161
+      },
+      {
+        "row_id": 348,
+        "actual": 28.4,
+        "predicted": 29.826479851523807,
+        "residual": -1.4264798515238084
+      },
+      {
+        "row_id": 506,
+        "actual": 11.67,
+        "predicted": 11.329804299419346,
+        "residual": 0.3401957005806544
+      },
+      {
+        "row_id": 757,
+        "actual": 14.96,
+        "predicted": 17.18388442947532,
+        "residual": -2.2238844294753193
+      },
+      {
+        "row_id": 711,
+        "actual": 15.09,
+        "predicted": 16.88354640694778,
+        "residual": -1.7935464069477796
+      },
+      {
+        "row_id": 694,
+        "actual": 40.4,
+        "predicted": 39.46943280635044,
+        "residual": 0.9305671936495585
+      },
+      {
+        "row_id": 659,
+        "actual": 14.33,
+        "predicted": 15.936112723566449,
+        "residual": -1.606112723566449
+      },
+      {
+        "row_id": 652,
+        "actual": 13.78,
+        "predicted": 13.963092403250926,
+        "residual": -0.18309240325092624
+      },
+      {
+        "row_id": 557,
+        "actual": 14.51,
+        "predicted": 15.266714168855795,
+        "residual": -0.7567141688557957
+      },
+      {
+        "row_id": 578,
+        "actual": 32.71,
+        "predicted": 31.161289081307153,
+        "residual": 1.5487109186928478
+      },
+      {
+        "row_id": 86,
+        "actual": 11.69,
+        "predicted": 12.074561715921323,
+        "residual": -0.3845617159213237
+      },
+      {
+        "row_id": 243,
+        "actual": 24.03,
+        "predicted": 25.824525643357212,
+        "residual": -1.7945256433572112
+      },
+      {
+        "row_id": 160,
+        "actual": 23.87,
+        "predicted": 29.04540446643633,
+        "residual": -5.17540446643633
+      },
+      {
+        "row_id": 525,
+        "actual": 13.68,
+        "predicted": 15.95039183725043,
+        "residual": -2.270391837250431
+      },
+      {
+        "row_id": 36,
+        "actual": 6.81,
+        "predicted": 4.942845504982733,
+        "residual": 1.8671544950172665
+      },
+      {
+        "row_id": 541,
+        "actual": 29.22,
+        "predicted": 34.215725582175715,
+        "residual": -4.995725582175716
+      },
+      {
+        "row_id": 171,
+        "actual": 10.35,
+        "predicted": 8.79791963000094,
+        "residual": 1.552080369999059
+      },
+      {
+        "row_id": 661,
+        "actual": 15.16,
+        "predicted": 17.23458614668191,
+        "residual": -2.0745861466819093
+      },
+      {
+        "row_id": 653,
+        "actual": 14.07,
+        "predicted": 15.261565826366397,
+        "residual": -1.1915658263663964
+      },
+      {
+        "row_id": 723,
+        "actual": 32.21,
+        "predicted": 30.989698416607204,
+        "residual": 1.2203015833927964
+      },
+      {
+        "row_id": 96,
+        "actual": 13.02,
+        "predicted": 13.423655510321424,
+        "residual": -0.40365551032142477
+      },
+      {
+        "row_id": 564,
+        "actual": 14.42,
+        "predicted": 15.941261066055848,
+        "residual": -1.5212610660558479
+      },
+      {
+        "row_id": 241,
+        "actual": 24.35,
+        "predicted": 25.824525643357212,
+        "residual": -1.474525643357211
+      },
+      {
+        "row_id": 575,
+        "actual": 17.14,
+        "predicted": 18.58882828357141,
+        "residual": -1.4488282835714088
+      },
+      {
+        "row_id": 461,
+        "actual": 12.36,
+        "predicted": 12.327939700007272,
+        "residual": 0.03206029999272708
+      },
+      {
+        "row_id": 554,
+        "actual": 14.61,
+        "predicted": 13.968240745740324,
+        "residual": 0.6417592542596751
+      },
+      {
+        "row_id": 677,
+        "actual": 36.45,
+        "predicted": 33.027686062057754,
+        "residual": 3.422313937942249
+      },
+      {
+        "row_id": 207,
+        "actual": 23.59,
+        "predicted": 28.694364726702197,
+        "residual": -5.104364726702197
+      },
+      {
+        "row_id": 393,
+        "actual": 28.4,
+        "predicted": 29.705590904030444,
+        "residual": -1.3055909040304456
+      },
+      {
+        "row_id": 398,
+        "actual": 25.48,
+        "predicted": 31.627990853061327,
+        "residual": -6.1479908530613265
+      },
+      {
+        "row_id": 654,
+        "actual": 14.03,
+        "predicted": 15.261565826366397,
+        "residual": -1.2315658263663973
+      },
+      {
+        "row_id": 218,
+        "actual": 10.15,
+        "predicted": 8.446879890266809,
+        "residual": 1.7031201097331916
+      },
+      {
+        "row_id": 5,
+        "actual": 20.84,
+        "predicted": 22.385458583208166,
+        "residual": -1.5454585832081662
+      },
+      {
+        "row_id": 643,
+        "actual": 42.49,
+        "predicted": 35.509050662801776,
+        "residual": 6.980949337198226
+      },
+      {
+        "row_id": 688,
+        "actual": 29.52,
+        "predicted": 33.85953749995219,
+        "residual": -4.33953749995219
+      },
+      {
+        "row_id": 613,
+        "actual": 15.34,
+        "predicted": 17.355475094175272,
+        "residual": -2.0154750941752724
+      },
+      {
+        "row_id": 547,
+        "actual": 42.5,
+        "predicted": 35.514199005291175,
+        "residual": 6.985800994708825
+      },
+      {
+        "row_id": 99,
+        "actual": 24.13,
+        "predicted": 25.996116308057164,
+        "residual": -1.8661163080571654
+      },
+      {
+        "row_id": 574,
+        "actual": 17.17,
+        "predicted": 18.58882828357141,
+        "residual": -1.4188282835714077
+      },
+      {
+        "row_id": 407,
+        "actual": 35.64,
+        "predicted": 37.237886159459585,
+        "residual": -1.5978861594595841
+      },
+      {
+        "row_id": 503,
+        "actual": 36.06,
+        "predicted": 37.187184442253,
+        "residual": -1.1271844422529966
+      },
+      {
+        "row_id": 48,
+        "actual": 8.5,
+        "predicted": 7.590412722498295,
+        "residual": 0.9095872775017053
+      },
+      {
+        "row_id": 33,
+        "actual": 6.85,
+        "predicted": 4.942845504982733,
+        "residual": 1.9071544950172665
+      },
+      {
+        "row_id": 201,
+        "actual": 26.44,
+        "predicted": 26.771964777671315,
+        "residual": -0.33196477767131327
+      },
+      {
+        "row_id": 135,
+        "actual": 11.33,
+        "predicted": 12.190302320925287,
+        "residual": -0.8603023209252871
+      },
+      {
+        "row_id": 28,
+        "actual": 6.04,
+        "predicted": 2.9698251846672097,
+        "residual": 3.0701748153327904
+      },
+      {
+        "row_id": 679,
+        "actual": 35.4,
+        "predicted": 33.027686062057754,
+        "residual": 2.372313937942245
+      },
+      {
+        "row_id": 231,
+        "actual": 11.33,
+        "predicted": 11.718373633697793,
+        "residual": -0.38837363369779254
+      },
+      {
+        "row_id": 490,
+        "actual": 29.09,
+        "predicted": 29.65488918682386,
+        "residual": -0.5648891868238586
+      },
+      {
+        "row_id": 379,
+        "actual": 17.02,
+        "predicted": 15.447435604750332,
+        "residual": 1.5725643952496675
+      },
+      {
+        "row_id": 289,
+        "actual": 28.15,
+        "predicted": 28.462962089678193,
+        "residual": -0.3129620896781944
+      },
+      {
+        "row_id": 419,
+        "actual": 12.31,
+        "predicted": 13.353526336941457,
+        "residual": -1.043526336941456
+      },
+      {
+        "row_id": 392,
+        "actual": 32.29,
+        "predicted": 30.79613941516689,
+        "residual": 1.493860584833108
+      },
+      {
+        "row_id": 593,
+        "actual": 41.64,
+        "predicted": 35.629939610295146,
+        "residual": 6.010060389704854
+      },
+      {
+        "row_id": 499,
+        "actual": 39.01,
+        "predicted": 32.8757625589702,
+        "residual": 6.134237441029796
+      },
+      {
+        "row_id": 139,
+        "actual": 15.34,
+        "predicted": 12.86484921812534,
+        "residual": 2.4751507818746603
+      },
+      {
+        "row_id": 63,
+        "actual": 23.54,
+        "predicted": 29.05055280892573,
+        "residual": -5.5105528089257305
+      },
+      {
+        "row_id": 472,
+        "actual": 12.92,
+        "predicted": 14.300960020322785,
+        "residual": -1.3809600203227852
+      },
+      {
+        "row_id": 648,
+        "actual": 39.68,
+        "predicted": 39.820472546084574,
+        "residual": -0.14047254608457393
+      },
+      {
+        "row_id": 129,
+        "actual": 11.45,
+        "predicted": 10.891828897809827,
+        "residual": 0.5581711021901725
+      },
+      {
+        "row_id": 748,
+        "actual": 14.39,
+        "predicted": 13.912390686044338,
+        "residual": 0.47760931395566253
+      },
+      {
+        "row_id": 521,
+        "actual": 16.73,
+        "predicted": 15.275844940050382,
+        "residual": 1.4541550599496187
+      },
+      {
+        "row_id": 65,
+        "actual": 35.56,
+        "predicted": 30.34902623204119,
+        "residual": 5.210973767958812
+      },
+      {
+        "row_id": 15,
+        "actual": 16.95,
+        "predicted": 23.217310021102602,
+        "residual": -6.2673100211026025
+      },
+      {
+        "row_id": 157,
+        "actual": 22.93,
+        "predicted": 29.04540446643633,
+        "residual": -6.115404466436331
+      },
+      {
+        "row_id": 41,
+        "actual": 10.85,
+        "predicted": 6.915865825298246,
+        "residual": 3.9341341747017538
+      },
+      {
+        "row_id": 493,
+        "actual": 25.7,
+        "predicted": 31.57728913585474,
+        "residual": -5.877289135854742
+      },
+      {
+        "row_id": 380,
+        "actual": 17.11,
+        "predicted": 15.447435604750332,
+        "residual": 1.6625643952496674
+      },
+      {
+        "row_id": 188,
+        "actual": 15.36,
+        "predicted": 12.743960270631977,
+        "residual": 2.6160397293680226
+      },
+      {
+        "row_id": 217,
+        "actual": 10.08,
+        "predicted": 8.446879890266809,
+        "residual": 1.6331201097331913
+      },
+      {
+        "row_id": 53,
+        "actual": 29.03,
+        "predicted": 28.218701371031294,
+        "residual": 0.8112986289687072
+      },
+      {
+        "row_id": 338,
+        "actual": 28.57,
+        "predicted": 28.578702694682157,
+        "residual": -0.008702694682156675
+      },
+      {
+        "row_id": 296,
+        "actual": 32.0,
+        "predicted": 30.80128775765629,
+        "residual": 1.19871224234371
+      },
+      {
+        "row_id": 252,
+        "actual": 26.45,
+        "predicted": 27.072302800198862,
+        "residual": -0.6223028001988631
+      },
+      {
+        "row_id": 462,
+        "actual": 12.49,
+        "predicted": 12.327939700007272,
+        "residual": 0.16206029999272786
+      },
+      {
+        "row_id": 456,
+        "actual": 36.26,
+        "predicted": 36.88684641972545,
+        "residual": -0.6268464197254531
+      },
+      {
+        "row_id": 766,
+        "actual": 16.44,
+        "predicted": 18.532978223875425,
+        "residual": -2.0929782238754235
+      },
+      {
+        "row_id": 270,
+        "actual": 10.7,
+        "predicted": 10.045691335909824,
+        "residual": 0.6543086640901752
+      },
+      {
+        "row_id": 202,
+        "actual": 25.37,
+        "predicted": 26.771964777671315,
+        "residual": -1.4019647776713136
+      },
+      {
+        "row_id": 162,
+        "actual": 35.48,
+        "predicted": 30.34387788955179,
+        "residual": 5.1361221104482055
+      },
+      {
+        "row_id": 556,
+        "actual": 14.55,
+        "predicted": 13.968240745740324,
+        "residual": 0.5817592542596763
+      },
+      {
+        "row_id": 402,
+        "actual": 38.35,
+        "predicted": 32.92646427617679,
+        "residual": 5.423535723823214
+      },
+      {
+        "row_id": 477,
+        "actual": 14.33,
+        "predicted": 15.650053814722886,
+        "residual": -1.3200538147228862
+      },
+      {
+        "row_id": 106,
+        "actual": 27.02,
+        "predicted": 27.24389346489881,
+        "residual": -0.22389346489881135
+      },
+      {
+        "row_id": 566,
+        "actual": 15.23,
+        "predicted": 17.23973448917131,
+        "residual": -2.009734489171308
+      },
+      {
+        "row_id": 390,
+        "actual": 32.4,
+        "predicted": 30.79613941516689,
+        "residual": 1.6038605848331073
+      },
+      {
+        "row_id": 2,
+        "actual": 15.55,
+        "predicted": 20.047132915230073,
+        "residual": -4.497132915230072
+      },
+      {
+        "row_id": 718,
+        "actual": 16.9,
+        "predicted": 18.232640201347877,
+        "residual": -1.3326402013478784
+      },
+      {
+        "row_id": 562,
+        "actual": 14.7,
+        "predicted": 15.941261066055848,
+        "residual": -1.2412610660558485
+      },
+      {
+        "row_id": 81,
+        "actual": 11.11,
+        "predicted": 10.776088292805863,
+        "residual": 0.33391170719413665
+      },
+      {
+        "row_id": 206,
+        "actual": 22.8,
+        "predicted": 28.694364726702197,
+        "residual": -5.894364726702197
+      },
+      {
+        "row_id": 35,
+        "actual": 6.77,
+        "predicted": 4.942845504982733,
+        "residual": 1.8271544950172665
+      },
+      {
+        "row_id": 509,
+        "actual": 12.27,
+        "predicted": 12.628277722534817,
+        "residual": -0.35827772253481704
+      },
+      {
+        "row_id": 428,
+        "actual": 16.86,
+        "predicted": 15.32654665725697,
+        "residual": 1.5334533427430301
+      },
+      {
+        "row_id": 455,
+        "actual": 36.81,
+        "predicted": 36.88684641972545,
+        "residual": -0.07684641972544881
+      },
+      {
+        "row_id": 367,
+        "actual": 12.2,
+        "predicted": 12.799868387234767,
+        "residual": -0.5998683872347677
+      },
+      {
+        "row_id": 92,
+        "actual": 15.21,
+        "predicted": 12.749108613121376,
+        "residual": 2.4608913868786253
+      },
+      {
+        "row_id": 340,
+        "actual": 28.6,
+        "predicted": 28.578702694682157,
+        "residual": 0.02129730531784446
+      },
+      {
+        "row_id": 565,
+        "actual": 15.23,
+        "predicted": 17.23973448917131,
+        "residual": -2.009734489171308
+      },
+      {
+        "row_id": 346,
+        "actual": 29.87,
+        "predicted": 29.826479851523807,
+        "residual": 0.04352014847619401
+      },
+      {
+        "row_id": 242,
+        "actual": 24.33,
+        "predicted": 25.824525643357212,
+        "residual": -1.494525643357214
+      },
+      {
+        "row_id": 14,
+        "actual": 17.41,
+        "predicted": 23.217310021102602,
+        "residual": -5.807310021102602
+      },
+      {
+        "row_id": 316,
+        "actual": 12.45,
+        "predicted": 11.385654359115332,
+        "residual": 1.0643456408846674
+      },
+      {
+        "row_id": 601,
+        "actual": 14.54,
+        "predicted": 14.083981350744288,
+        "residual": 0.4560186492557108
+      },
+      {
+        "row_id": 388,
+        "actual": 28.63,
+        "predicted": 28.457813747188794,
+        "residual": 0.1721862528112048
+      },
+      {
+        "row_id": 274,
+        "actual": 11.14,
+        "predicted": 10.720238233109876,
+        "residual": 0.4197617668901241
+      },
+      {
+        "row_id": 167,
+        "actual": 32.33,
+        "predicted": 34.65529977283459,
+        "residual": -2.3252997728345903
+      },
+      {
+        "row_id": 762,
+        "actual": 18.19,
+        "predicted": 17.858431326675372,
+        "residual": 0.3315686733246288
+      },
+      {
+        "row_id": 647,
+        "actual": 38.89,
+        "predicted": 39.820472546084574,
+        "residual": -0.9304725460845731
+      },
+      {
+        "row_id": 485,
+        "actual": 33.13,
+        "predicted": 30.745437697960305,
+        "residual": 2.384562302039697
+      },
+      {
+        "row_id": 751,
+        "actual": 12.76,
+        "predicted": 15.21086410915981,
+        "residual": -2.4508641091598093
+      },
+      {
+        "row_id": 505,
+        "actual": 12.12,
+        "predicted": 11.329804299419346,
+        "residual": 0.7901957005806537
+      },
+      {
+        "row_id": 244,
+        "actual": 24.26,
+        "predicted": 25.824525643357212,
+        "residual": -1.5645256433572108
+      },
+      {
+        "row_id": 567,
+        "actual": 15.23,
+        "predicted": 17.23973448917131,
+        "residual": -2.009734489171308
+      },
+      {
+        "row_id": 563,
+        "actual": 14.42,
+        "predicted": 15.941261066055848,
+        "residual": -1.5212610660558479
+      },
+      {
+        "row_id": 687,
+        "actual": 28.64,
+        "predicted": 33.85953749995219,
+        "residual": -5.219537499952189
+      },
+      {
+        "row_id": 190,
+        "actual": 12.63,
+        "predicted": 13.418507167832026,
+        "residual": -0.7885071678320248
+      },
+      {
+        "row_id": 700,
+        "actual": 14.44,
+        "predicted": 13.612052663516794,
+        "residual": 0.8279473364832057
+      },
+      {
+        "row_id": 476,
+        "actual": 16.62,
+        "predicted": 14.975506917522837,
+        "residual": 1.6444930824771635
+      },
+      {
+        "row_id": 682,
+        "actual": 31.66,
+        "predicted": 31.937137550921307,
+        "residual": -0.27713755092130654
+      },
+      {
+        "row_id": 511,
+        "actual": 12.25,
+        "predicted": 12.628277722534817,
+        "residual": -0.3782777225348166
+      },
+      {
+        "row_id": 59,
+        "actual": 26.37,
+        "predicted": 27.128152859894847,
+        "residual": -0.7581528598948459
+      },
+      {
+        "row_id": 475,
+        "actual": 16.56,
+        "predicted": 14.975506917522837,
+        "residual": 1.5844930824771613
+      },
+      {
+        "row_id": 561,
+        "actual": 14.51,
+        "predicted": 15.941261066055848,
+        "residual": -1.431261066055848
+      },
+      {
+        "row_id": 253,
+        "actual": 24.37,
+        "predicted": 28.994702749229745,
+        "residual": -4.624702749229744
+      },
+      {
+        "row_id": 22,
+        "actual": 23.93,
+        "predicted": 28.82720532750086,
+        "residual": -4.89720532750086
+      },
+      {
+        "row_id": 314,
+        "actual": 12.5,
+        "predicted": 11.385654359115332,
+        "residual": 1.1143456408846681
+      },
+      {
+        "row_id": 460,
+        "actual": 12.43,
+        "predicted": 11.029466276891801,
+        "residual": 1.4005337231081985
+      },
+      {
+        "row_id": 161,
+        "actual": 35.78,
+        "predicted": 30.34387788955179,
+        "residual": 5.43612211044821
+      },
+      {
+        "row_id": 277,
+        "actual": 11.38,
+        "predicted": 12.018711656225337,
+        "residual": -0.6387116562253361
+      },
+      {
+        "row_id": 192,
+        "actual": 12.73,
+        "predicted": 13.418507167832026,
+        "residual": -0.6885071678320251
+      },
+      {
+        "row_id": 386,
+        "actual": 28.56,
+        "predicted": 28.457813747188794,
+        "residual": 0.10218625281120453
+      },
+      {
+        "row_id": 414,
+        "actual": 12.28,
+        "predicted": 12.678979439741404,
+        "residual": -0.3989794397414048
+      },
+      {
+        "row_id": 492,
+        "actual": 29.39,
+        "predicted": 29.65488918682386,
+        "residual": -0.26488918682385787
+      },
+      {
+        "row_id": 344,
+        "actual": 31.66,
+        "predicted": 30.917028362660254,
+        "residual": 0.7429716373397461
+      },
+      {
+        "row_id": 309,
+        "actual": 36.96,
+        "predicted": 37.24303450194898,
+        "residual": -0.2830345019489826
+      },
+      {
+        "row_id": 662,
+        "actual": 15.18,
+        "predicted": 17.23458614668191,
+        "residual": -2.0545861466819098
+      },
+      {
+        "row_id": 131,
+        "actual": 11.32,
+        "predicted": 10.891828897809827,
+        "residual": 0.4281711021901735
+      },
+      {
+        "row_id": 664,
+        "actual": 14.9,
+        "predicted": 17.23458614668191,
+        "residual": -2.334586146681909
+      },
+      {
+        "row_id": 100,
+        "actual": 24.25,
+        "predicted": 25.996116308057164,
+        "residual": -1.7461163080571644
+      },
+      {
+        "row_id": 373,
+        "actual": 13.05,
+        "predicted": 14.77288870755028,
+        "residual": -1.722888707550279
+      },
+      {
+        "row_id": 88,
+        "actual": 11.69,
+        "predicted": 12.074561715921323,
+        "residual": -0.3845617159213237
+      },
+      {
+        "row_id": 459,
+        "actual": 12.18,
+        "predicted": 11.029466276891801,
+        "residual": 1.1505337231081985
+      },
+      {
+        "row_id": 331,
+        "actual": 17.52,
+        "predicted": 15.331694999746368,
+        "residual": 2.1883050002536315
+      },
+      {
+        "row_id": 215,
+        "actual": 33.09,
+        "predicted": 34.304260033100455,
+        "residual": -1.2142600331004516
+      },
+      {
+        "row_id": 467,
+        "actual": 12.67,
+        "predicted": 13.002486597207325,
+        "residual": -0.33248659720732476
+      },
+      {
+        "row_id": 122,
+        "actual": 10.46,
+        "predicted": 8.918808577494303,
+        "residual": 1.5411914225056975
+      },
+      {
+        "row_id": 615,
+        "actual": 15.09,
+        "predicted": 17.355475094175272,
+        "residual": -2.2654750941752724
+      },
+      {
+        "row_id": 21,
+        "actual": 24.77,
+        "predicted": 28.82720532750086,
+        "residual": -4.05720532750086
+      },
+      {
+        "row_id": 701,
+        "actual": 14.6,
+        "predicted": 14.910526086632265,
+        "residual": -0.3105260866322652
+      },
+      {
+        "row_id": 72,
+        "actual": 32.21,
+        "predicted": 34.66044811532399,
+        "residual": -2.4504481153239865
+      },
+      {
+        "row_id": 107,
+        "actual": 26.33,
+        "predicted": 27.24389346489881,
+        "residual": -0.9138934648988126
+      },
+      {
+        "row_id": 271,
+        "actual": 10.67,
+        "predicted": 10.045691335909824,
+        "residual": 0.6243086640901758
+      },
+      {
+        "row_id": 436,
+        "actual": 28.62,
+        "predicted": 28.10677400745466,
+        "residual": 0.5132259925453404
+      },
+      {
+        "row_id": 103,
+        "actual": 28.83,
+        "predicted": 28.334441976035258,
+        "residual": 0.49555802396474036
+      }
+    ],
+    "prediction_params": {
+      "intercept": 77.8293633742112,
+      "feature_names": [
+        "Relative Compactness",
+        "Surface Area",
+        "Roof Area",
+        "Overall Height",
+        "Glazing Area",
+        "Glazing Area Distribution_1",
+        "Glazing Area Distribution_2",
+        "Glazing Area Distribution_3",
+        "Glazing Area Distribution_4",
+        "Glazing Area Distribution_5"
+      ],
+      "coefficients": [
+        77.8293633742112,
+        -62.392652591541435,
+        -0.023400251209419465,
+        -0.12297748817009506,
+        4.1371809141041105,
+        17.217242577499952,
+        4.111518530073133,
+        4.227259135077099,
+        4.106370187583734,
+        3.7553304478496035,
+        4.055668470377148
+      ],
+      "covariance": [
+        [
+          410.41420679010855,
+          -218.72296419366927,
+          -0.26799234908920455,
+          -0.19265707524248088,
+          -5.501946499375199,
+          -0.653893260495538,
+          -0.06229055696868938,
+          -0.17140168290823574,
+          -0.2088027660371349,
+          -0.035541236238144376,
+          -0.2833134940224904
+        ],
+        [
+          -218.72296419366927,
+          120.27651333293193,
+          0.1457366309616621,
+          0.08869181987237447,
+          2.5118932978977613,
+          0.3664592452589197,
+          -0.08946064947719343,
+          -0.01648718081596225,
+          -0.014622102912900746,
+          -0.10943826975724982,
+          0.0327622562943496
+        ],
+        [
+          -0.26799234908920455,
+          0.1457366309616621,
+          0.00018396611222983324,
+          9.550052644131748e-05,
+          0.0030646694905429087,
+          0.0004887542896276994,
+          -0.00010949770328606801,
+          -3.208855943459235e-05,
+          -1.5628155326784533e-05,
+          -0.00010603211633763463,
+          2.933339733882584e-05
+        ],
+        [
+          -0.19265707524248088,
+          0.08869181987237447,
+          9.550052644131748e-05,
+          0.00020212222673563163,
+          0.004748303001485335,
+          0.0001070492783399894,
+          2.790840571539938e-05,
+          4.300063152824006e-05,
+          0.00011409004481974294,
+          -3.914718217267997e-05,
+          0.00014236803156178704
+        ],
+        [
+          -5.501946499375199,
+          2.5118932978977613,
+          0.0030646694905429087,
+          0.004748303001485335,
+          0.1298554623665743,
+          0.0050312092233083215,
+          0.0008106650256406747,
+          0.0005645078642779685,
+          0.0029011384332959583,
+          0.00042774951357941077,
+          0.0034963056001448816
+        ],
+        [
+          -0.653893260495538,
+          0.3664592452589197,
+          0.0004887542896276994,
+          0.0001070492783399894,
+          0.0050312092233083215,
+          0.9062349391495624,
+          -0.2372889969020803,
+          -0.2227975928217412,
+          -0.22065632909300562,
+          -0.23758254626957442,
+          -0.22271739997344375
+        ],
+        [
+          -0.06229055696868938,
+          -0.08946064947719343,
+          -0.00010949770328606801,
+          2.790840571539938e-05,
+          0.0008106650256406747,
+          -0.2372889969020803,
+          0.3256328566826016,
+          0.2533501880070555,
+          0.2528604366703551,
+          0.2573294244326293,
+          0.25338826701716216
+        ],
+        [
+          -0.17140168290823574,
+          -0.01648718081596225,
+          -3.208855943459235e-05,
+          4.300063152824006e-05,
+          0.0005645078642779685,
+          -0.2227975928217412,
+          0.2533501880070555,
+          0.31765735766798364,
+          0.24931241026102435,
+          0.2534030460860939,
+          0.2498427423520377
+        ],
+        [
+          -0.2088027660371349,
+          -0.014622102912900746,
+          -1.5628155326784533e-05,
+          0.00011409004481974294,
+          0.0029011384332959583,
+          -0.22065632909300562,
+          0.2528604366703551,
+          0.24931241026102435,
+          0.313904454689949,
+          0.2529574119421269,
+          0.24937877174517048
+        ],
+        [
+          -0.035541236238144376,
+          -0.10943826975724982,
+          -0.00010603211633763463,
+          -3.914718217267997e-05,
+          0.00042774951357941077,
+          -0.23758254626957442,
+          0.2573294244326293,
+          0.2534030460860939,
+          0.2529574119421269,
+          0.3284733666361404,
+          0.2534439283480732
+        ],
+        [
+          -0.2833134940224904,
+          0.0327622562943496,
+          2.933339733882584e-05,
+          0.00014236803156178704,
+          0.0034963056001448816,
+          -0.22271739997344375,
+          0.25338826701716216,
+          0.2498427423520377,
+          0.24937877174517048,
+          0.2534439283480732,
+          0.31775782352698917
+        ]
+      ],
+      "mse_resid": 7.800262120345761,
+      "df_resid": 603,
+      "t95": 1.963905873474094,
+      "pi_valid": true
+    }
+  },
+  "methods": [
+    {
+      "method_id": "baseline",
+      "method": "Baseline (All Features)",
+      "n_features": 14,
+      "selected_features": "Relative Compactness, Surface Area, Wall Area, Roof Area, Overall Height, Glazing Area, Orientation_3, Orientation_4, Orientation_5, Glazing Area Distribution_1, Glazing Area Distribution_2, Glazing Area Distribution_3, Glazing Area Distribution_4, Glazing Area Distribution_5",
+      "outer_cv_rmse_mean": 2.8285,
+      "outer_cv_rmse_std": 0.1381,
+      "outer_cv_r2_mean": 0.919648,
+      "test_rmse": 2.8723,
+      "test_mae": 2.059,
+      "test_r2": 0.92085
+    },
+    {
+      "method_id": "lasso",
+      "method": "Lasso (L1)",
+      "n_features": 12,
+      "selected_features": "Relative Compactness, Surface Area, Roof Area, Overall Height, Glazing Area, Orientation_3, Orientation_5, Glazing Area Distribution_1, Glazing Area Distribution_2, Glazing Area Distribution_3, Glazing Area Distribution_4, Glazing Area Distribution_5",
+      "outer_cv_rmse_mean": 2.8315,
+      "outer_cv_rmse_std": 0.133,
+      "outer_cv_r2_mean": 0.919489,
+      "test_rmse": 2.8724,
+      "test_mae": 2.0587,
+      "test_r2": 0.920845
+    },
+    {
+      "method_id": "elasticnet",
+      "method": "ElasticNet (L1 + L2)",
+      "n_features": 12,
+      "selected_features": "Relative Compactness, Surface Area, Roof Area, Overall Height, Glazing Area, Orientation_3, Orientation_5, Glazing Area Distribution_1, Glazing Area Distribution_2, Glazing Area Distribution_3, Glazing Area Distribution_4, Glazing Area Distribution_5",
+      "outer_cv_rmse_mean": 2.8341,
+      "outer_cv_rmse_std": 0.1348,
+      "outer_cv_r2_mean": 0.919321,
+      "test_rmse": 2.8724,
+      "test_mae": 2.0587,
+      "test_r2": 0.920845
+    },
+    {
+      "method_id": "rfe",
+      "method": "RFE (Recursive Feature Elimination)",
+      "n_features": 10,
+      "selected_features": "Relative Compactness, Surface Area, Roof Area, Overall Height, Glazing Area, Glazing Area Distribution_1, Glazing Area Distribution_2, Glazing Area Distribution_3, Glazing Area Distribution_4, Glazing Area Distribution_5",
+      "outer_cv_rmse_mean": 2.8178,
+      "outer_cv_rmse_std": 0.1376,
+      "outer_cv_r2_mean": 0.920253,
+      "test_rmse": 2.8638,
+      "test_mae": 2.0513,
+      "test_r2": 0.921315
+    },
+    {
+      "method_id": "sfs",
+      "method": "SFS (Sequential Forward Selection)",
+      "n_features": 10,
+      "selected_features": "Relative Compactness, Surface Area, Wall Area, Overall Height, Glazing Area, Glazing Area Distribution_1, Glazing Area Distribution_2, Glazing Area Distribution_3, Glazing Area Distribution_4, Glazing Area Distribution_5",
+      "outer_cv_rmse_mean": 2.8223,
+      "outer_cv_rmse_std": 0.1341,
+      "outer_cv_r2_mean": 0.920023,
+      "test_rmse": 2.8638,
+      "test_mae": 2.0513,
+      "test_r2": 0.921315
+    },
+    {
+      "method_id": "exhaustive",
+      "method": "Exhaustive Feature Selection",
+      "n_features": 4,
+      "selected_features": "Relative Compactness, Roof Area, Overall Height, Glazing Area",
+      "outer_cv_rmse_mean": 2.9351,
+      "outer_cv_rmse_std": 0.1669,
+      "outer_cv_r2_mean": 0.913448,
+      "test_rmse": 3.0514,
+      "test_mae": 2.1853,
+      "test_r2": 0.910671
+    }
+  ]
+}
